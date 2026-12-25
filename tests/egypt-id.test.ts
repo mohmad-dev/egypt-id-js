@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -54,6 +54,28 @@ describe('@mohmad-dev/egypt-id-js', () => {
         'Egyptian National ID contains an invalid birth date.',
       );
       expect(() => maskEgyptId('29901159901234', ref)).toThrow(
+        'Unknown Egyptian governorate code [99].',
+      );
+    });
+  });
+
+  describe('formatEgyptId', () => {
+    it('formats a valid 14-digit ID into readable groups (3-4-2-5)', () => {
+      expect(formatEgyptId('29901150101234', ref)).toBe('299 0115 01 01234');
+    });
+
+    it('normalizes Eastern Arabic digits and surrounding whitespace', () => {
+      expect(formatEgyptId('  ٢٩٩٠١١٥٠١٠١٢٣٤  ', ref)).toBe('299 0115 01 01234');
+    });
+
+    it('throws the same error as parseEgyptId for invalid inputs', () => {
+      expect(() => formatEgyptId('2990115010123', ref)).toThrow(
+        'Egyptian National ID must be 14 digits starting with 2 or 3.',
+      );
+      expect(() => formatEgyptId('29902300101234', ref)).toThrow(
+        'Egyptian National ID contains an invalid birth date.',
+      );
+      expect(() => formatEgyptId('29901159901234', ref)).toThrow(
         'Unknown Egyptian governorate code [99].',
       );
     });

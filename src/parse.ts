@@ -98,3 +98,8 @@ export function maskEgyptId(nationalId: string, referenceDate: Date = new Date()
   const { id } = parseEgyptId(nationalId, referenceDate);
   return `${id.slice(0, 3)}${'*'.repeat(9)}${id.slice(12)}`;
 }
+
+export function formatEgyptId(nationalId: string, referenceDate: Date = new Date()): string {
+  const { id } = parseEgyptId(nationalId, referenceDate);
+  return `${id.slice(0, 3)} ${id.slice(3, 7)} ${id.slice(7, 9)} ${id.slice(9)}`;
+}

@@ -56,6 +56,17 @@ maskEgyptId('29901150101234'); // '299*********34'
 maskEgyptId('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '299*********34'
 ```
 
+### `formatEgyptId(id: string, referenceDate?: Date): string`
+
+Normalizes and validates the ID (via `parseEgyptId`), then returns the 14 digits grouped as `XXX XXXX XX XXXXX` for readable display in forms and confirmation screens. Throws the same `Error` as `parseEgyptId` on invalid input.
+
+```ts
+import { formatEgyptId } from '@mohmad-dev/egypt-id-js';
+
+formatEgyptId('29901150101234'); // '299 0115 01 01234'
+formatEgyptId('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '299 0115 01 01234'
+```
+
 ### `parseEgyptId(id: string, referenceDate?: Date): EgyptIdInfo`
 
 Parses a 14-digit ID and returns an `EgyptIdInfo` object. Input may use Western or Eastern Arabic digits; the result's `id` field is always normalized to Western digits.
