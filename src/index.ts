@@ -5,6 +5,7 @@ export {
   getDaysUntilNextBirthday,
   getGender,
   isAdult,
+  isBirthdayToday,
   isValidEgyptId,
   maskEgyptId,
   normalizeEgyptId,

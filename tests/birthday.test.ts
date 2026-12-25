@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getDaysUntilNextBirthday } from '../src/index.js';
+import { getDaysUntilNextBirthday, isBirthdayToday } from '../src/index.js';
 
 // The first ID is the existing fabricated README fixture. The leap-day
 // fixture is derived from it by changing the encoded birth date only.
@@ -31,5 +31,25 @@ describe('getDaysUntilNextBirthday', () => {
     expect(getDaysUntilNextBirthday(januaryId, 'not a date')).toBeNull();
     expect(getDaysUntilNextBirthday(januaryId, new Date(NaN))).toBeNull();
     expect(getDaysUntilNextBirthday(januaryId, '1990-01-01')).toBeNull();
+  });
+});
+
+describe('isBirthdayToday', () => {
+  it('distinguishes a birthday from the days around it in UTC', () => {
+    expect(isBirthdayToday(januaryId, '2026-01-14')).toBe(false);
+    expect(isBirthdayToday(januaryId, new Date('2026-01-15T23:59:00Z'))).toBe(true);
+    expect(isBirthdayToday(januaryId, '2026-01-16')).toBe(false);
+  });
+
+  it('observes leap-day birthdays on March 1 in non-leap years', () => {
+    expect(isBirthdayToday(leapId, '2025-02-28')).toBe(false);
+    expect(isBirthdayToday(leapId, '2025-03-01')).toBe(true);
+    expect(isBirthdayToday(leapId, '2024-02-29')).toBe(true);
+  });
+
+  it('returns null for invalid IDs and invalid reference dates', () => {
+    expect(isBirthdayToday('invalid', '2026-01-15')).toBeNull();
+    expect(isBirthdayToday(januaryId, 'not a date')).toBeNull();
+    expect(isBirthdayToday(januaryId, new Date(NaN))).toBeNull();
   });
 });

@@ -75,6 +75,18 @@ getDaysUntilNextBirthday('29901150101234', '2026-01-15'); // 0
 getDaysUntilNextBirthday('invalid'); // null
 ```
 
+### `isBirthdayToday(id: string, referenceDate?: Date | string): boolean | null`
+
+Returns `true` when `getDaysUntilNextBirthday` returns zero, `false` on other days, and `null` for an invalid ID or reference date. It uses today's UTC date by default and observes February 29 birthdays on March 1 in non-leap years.
+
+```ts
+import { isBirthdayToday } from '@mohmad-dev/egypt-id-js';
+
+isBirthdayToday('29901150101234', '2026-01-15'); // true
+isBirthdayToday('29901150101234', '2026-01-16'); // false
+isBirthdayToday('invalid'); // null
+```
+
 ### `getAge(id: string, referenceDate?: Date): number | null`
 
 Returns the age in full completed years as of `referenceDate` (defaulting to today), or `null` instead of throwing when the ID is invalid. Built on `tryParseEgyptId`, so it increments on the exact birthday rather than on January 1.

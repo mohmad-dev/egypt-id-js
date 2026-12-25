@@ -198,6 +198,15 @@ export function getDaysUntilNextBirthday(
   return (birthday - today) / 86_400_000;
 }
 
+/** Return whether today is the birthday in UTC, or `null` for invalid input. */
+export function isBirthdayToday(
+  nationalId: string,
+  referenceDate?: Date | string,
+): boolean | null {
+  const days = getDaysUntilNextBirthday(nationalId, referenceDate);
+  return days === null ? null : days === 0;
+}
+
 /**
  * Return the age in full completed years as of `referenceDate` (defaulting to today),
  * or `null` instead of throwing when the ID is invalid.
