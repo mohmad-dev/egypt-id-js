@@ -50,6 +50,18 @@ if (info === null) {
 }
 ```
 
+### `getBirthDate(id: string, referenceDate?: Date): string | null`
+
+Returns the birth date encoded in the ID as a `YYYY-MM-DD` string, or `null` instead of throwing when the ID is invalid. Built on `tryParseEgyptId`, so it applies the same normalization and validation (including Eastern Arabic digits and the future-birth-date check against `referenceDate`).
+
+```ts
+import { getBirthDate } from '@mohmad-dev/egypt-id-js';
+
+getBirthDate('29901150101234'); // '1999-01-15'
+getBirthDate('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '1999-01-15'
+getBirthDate('29902300101234'); // null (Feb 30)
+```
+
 ### `parseEgyptIdBatch(ids: string[], referenceDate?: Date): Array<EgyptIdInfo | null>`
 
 Parses multiple IDs in order. Invalid IDs produce `null` in their position instead of throwing.
