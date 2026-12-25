@@ -175,6 +175,30 @@ export function getBirthDate(
 }
 
 /**
+ * Count UTC calendar days until the next birthday, or return `null` for
+ * invalid IDs or reference dates. February 29 is observed on March 1 in
+ * non-leap years, matching the age helper's birthday boundary.
+ */
+export function getDaysUntilNextBirthday(
+  nationalId: string,
+  referenceDate: Date | string = new Date(),
+): number | null {
+  const ref = typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate;
+  if (Number.isNaN(ref.getTime())) return null;
+  const birthDate = getBirthDate(nationalId, ref);
+  if (birthDate === null) return null;
+
+  const year = ref.getUTCFullYear();
+  const month = Number(birthDate.slice(5, 7)) - 1;
+  const day = Number(birthDate.slice(8, 10));
+  const today = Date.UTC(year, ref.getUTCMonth(), ref.getUTCDate());
+  let birthday = Date.UTC(year, month, day);
+  // Date.UTC naturally rolls February 29 into March 1 in non-leap years.
+  if (birthday < today) birthday = Date.UTC(year + 1, month, day);
+  return (birthday - today) / 86_400_000;
+}
+
+/**
  * Return the age in full completed years as of `referenceDate` (defaulting to today),
  * or `null` instead of throwing when the ID is invalid.
  *

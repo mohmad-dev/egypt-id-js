@@ -62,6 +62,19 @@ getBirthDate('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '1999-01-15'
 getBirthDate('29902300101234'); // null (Feb 30)
 ```
 
+### `getDaysUntilNextBirthday(id: string, referenceDate?: Date | string): number | null`
+
+Returns the number of UTC calendar days to the next birthday (`0` on the birthday itself), or `null` for an invalid ID or reference date. The date defaults to today and can also be passed as a parseable date string. February 29 birthdays are observed on March 1 in non-leap years.
+
+```ts
+import { getDaysUntilNextBirthday } from '@mohmad-dev/egypt-id-js';
+
+// Fabricated ID fixture
+getDaysUntilNextBirthday('29901150101234', '2026-01-14'); // 1
+getDaysUntilNextBirthday('29901150101234', '2026-01-15'); // 0
+getDaysUntilNextBirthday('invalid'); // null
+```
+
 ### `getAge(id: string, referenceDate?: Date): number | null`
 
 Returns the age in full completed years as of `referenceDate` (defaulting to today), or `null` instead of throwing when the ID is invalid. Built on `tryParseEgyptId`, so it increments on the exact birthday rather than on January 1.
