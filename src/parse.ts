@@ -93,3 +93,8 @@ export function isValidEgyptId(nationalId: string, referenceDate: Date = new Dat
     return false;
   }
 }
+
+export function maskEgyptId(nationalId: string, referenceDate: Date = new Date()): string {
+  const { id } = parseEgyptId(nationalId, referenceDate);
+  return `${id.slice(0, 3)}${'*'.repeat(9)}${id.slice(12)}`;
+}
