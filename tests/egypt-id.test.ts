@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getBirthDate, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthDate, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -209,6 +209,20 @@ describe('parseEgyptIdBatch', () => {
     it('returns null when the birth date is after the reference date', () => {
       expect(getBirthDate('32701010101234', ref)).toBeNull();
       expect(getBirthDate('32701010101234', new Date(Date.UTC(2027, 0, 1)))).toBe('2027-01-01');
+    });
+  });
+
+  describe('getAge', () => {
+    it('returns full completed years and increments on the birthday', () => {
+      expect(getAge('29901150101234', new Date(Date.UTC(2026, 0, 14)))).toBe(26);
+      expect(getAge('29901150101234', new Date(Date.UTC(2026, 0, 15)))).toBe(27);
+      expect(getAge('29901150101234', new Date(Date.UTC(2026, 11, 24)))).toBe(27);
+    });
+
+    it('returns null instead of throwing for invalid fabricated IDs', () => {
+      expect(getAge('invalid', ref)).toBeNull();
+      expect(getAge('', ref)).toBeNull();
+      expect(getAge('29902300101234', ref)).toBeNull();
     });
   });
 });

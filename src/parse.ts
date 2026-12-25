@@ -151,3 +151,18 @@ export function getBirthDate(
 ): string | null {
   return tryParseEgyptId(nationalId, referenceDate)?.birthDate ?? null;
 }
+
+/**
+ * Return the age in full completed years as of `referenceDate` (defaulting to today),
+ * or `null` instead of throwing when the ID is invalid.
+ *
+ * @example
+ * getAge('29901150101234', new Date(Date.UTC(2026, 0, 15))); // 27
+ * getAge('invalid'); // null
+ */
+export function getAge(
+  nationalId: string,
+  referenceDate: Date = new Date(),
+): number | null {
+  return tryParseEgyptId(nationalId, referenceDate)?.age ?? null;
+}

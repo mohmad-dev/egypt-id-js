@@ -62,6 +62,18 @@ getBirthDate('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '1999-01-15'
 getBirthDate('29902300101234'); // null (Feb 30)
 ```
 
+### `getAge(id: string, referenceDate?: Date): number | null`
+
+Returns the age in full completed years as of `referenceDate` (defaulting to today), or `null` instead of throwing when the ID is invalid. Built on `tryParseEgyptId`, so it increments on the exact birthday rather than on January 1.
+
+```ts
+import { getAge } from '@mohmad-dev/egypt-id-js';
+
+getAge('29901150101234', new Date('2026-01-14')); // 26
+getAge('29901150101234', new Date('2026-01-15')); // 27
+getAge('29902300101234'); // null (Feb 30)
+```
+
 ### `parseEgyptIdBatch(ids: string[], referenceDate?: Date): Array<EgyptIdInfo | null>`
 
 Parses multiple IDs in order. Invalid IDs produce `null` in their position instead of throwing.
