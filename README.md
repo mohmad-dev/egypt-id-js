@@ -44,6 +44,17 @@ Returns `true` when the ID parses successfully, `false` otherwise. Never throws 
 
 Converts Eastern Arabic digits (`٠١٢٣٤٥٦٧٨٩`) to Western digits and trims surrounding whitespace. Useful before storing or comparing IDs typed on an Arabic keyboard.
 
+### `maskEgyptId(id: string, referenceDate?: Date): string`
+
+Normalizes and validates the ID (via `parseEgyptId`), then returns the first 3 and last 2 digits visible with the middle 9 replaced by `*`. Useful for safe display in admin tables, confirmation screens, and logs. Throws the same `Error` as `parseEgyptId` on invalid input.
+
+```ts
+import { maskEgyptId } from '@mohmad-dev/egypt-id-js';
+
+maskEgyptId('29901150101234'); // '299*********34'
+maskEgyptId('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '299*********34'
+```
+
 ### `parseEgyptId(id: string, referenceDate?: Date): EgyptIdInfo`
 
 Parses a 14-digit ID and returns an `EgyptIdInfo` object. Input may use Western or Eastern Arabic digits; the result's `id` field is always normalized to Western digits.
