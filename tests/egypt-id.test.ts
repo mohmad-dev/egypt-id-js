@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getBirthDate, getGovernorate, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -183,5 +183,32 @@ describe('parseEgyptIdBatch', () => {
 
   it('returns an empty array for empty input', () => {
     expect(parseEgyptIdBatch([], ref)).toEqual([]);
+  });
+
+  describe('getBirthDate', () => {
+    it('returns the YYYY-MM-DD birth date for valid fabricated IDs', () => {
+      expect(getBirthDate('29901150101234', ref)).toBe('1999-01-15');
+      expect(getBirthDate('30508200201241', ref)).toBe('2005-08-20');
+      expect(getBirthDate('29901150101234', ref)).toBe(parseEgyptId('29901150101234', ref).birthDate);
+    });
+
+    it('returns null instead of throwing for invalid input', () => {
+      expect(getBirthDate('invalid', ref)).toBeNull();
+      expect(getBirthDate('', ref)).toBeNull();
+      expect(getBirthDate('2990115010123', ref)).toBeNull(); // 13 digits
+      expect(getBirthDate('49901150101234', ref)).toBeNull(); // unsupported century digit
+      expect(getBirthDate('29902300101234', ref)).toBeNull(); // Feb 30
+      expect(getBirthDate('29901159901234', ref)).toBeNull(); // unknown governorate
+    });
+
+    it('accepts Eastern Arabic digits and surrounding whitespace', () => {
+      expect(getBirthDate('٢٩٩٠١١٥٠١٠١٢٣٤', ref)).toBe('1999-01-15');
+      expect(getBirthDate('  ٢٩٩٠١١٥٠١٠١٢٣٤  ', ref)).toBe('1999-01-15');
+    });
+
+    it('returns null when the birth date is after the reference date', () => {
+      expect(getBirthDate('32701010101234', ref)).toBeNull();
+      expect(getBirthDate('32701010101234', new Date(Date.UTC(2027, 0, 1)))).toBe('2027-01-01');
+    });
   });
 });
