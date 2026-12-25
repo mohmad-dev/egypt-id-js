@@ -136,3 +136,18 @@ export function parseEgyptIdBatch(
 ): Array<EgyptIdInfo | null> {
   return ids.map((id) => tryParseEgyptId(id, referenceDate));
 }
+
+/**
+ * Return the birth date (`YYYY-MM-DD`) encoded in an Egyptian National ID,
+ * or `null` instead of throwing when the ID is invalid.
+ *
+ * @example
+ * getBirthDate('29901150101234'); // '1999-01-15'
+ * getBirthDate('invalid'); // null
+ */
+export function getBirthDate(
+  nationalId: string,
+  referenceDate: Date = new Date(),
+): string | null {
+  return tryParseEgyptId(nationalId, referenceDate)?.birthDate ?? null;
+}

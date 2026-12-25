@@ -1,5 +1,6 @@
 export {
   formatEgyptId,
+  getBirthDate,
   isValidEgyptId,
   maskEgyptId,
   normalizeEgyptId,
