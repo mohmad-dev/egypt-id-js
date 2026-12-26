@@ -180,6 +180,12 @@ export function getBirthMonth(nationalId: string): number | null {
   return birthDate ? Number.parseInt(birthDate.slice(5, 7), 10) : null;
 }
 
+/** Return the day of the month of birth (1-31), or `null` for invalid IDs. */
+export function getBirthDay(nationalId: string): number | null {
+  const birthDate = getBirthDate(nationalId);
+  return birthDate ? Number.parseInt(birthDate.slice(8, 10), 10) : null;
+}
+
 /**
  * Count UTC calendar days until the next birthday, or return `null` for
  * invalid IDs or reference dates. February 29 is observed on March 1 in
