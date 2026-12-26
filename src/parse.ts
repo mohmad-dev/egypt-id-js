@@ -198,6 +198,25 @@ export function getDaysUntilNextBirthday(
   return (birthday - today) / 86_400_000;
 }
 
+/**
+ * Return the date of the next birthday as `yyyy-mm-dd` in UTC, or `null` for
+ * invalid input. On the birthday itself this is that same day.
+ *
+ * @example
+ * getNextBirthdayDate('29901150101234', '2026-01-16'); // '2027-01-15'
+ * getNextBirthdayDate('invalid'); // null
+ */
+export function getNextBirthdayDate(
+  nationalId: string,
+  referenceDate: Date | string = new Date(),
+): string | null {
+  const ref = typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate;
+  const days = getDaysUntilNextBirthday(nationalId, ref);
+  if (days === null) return null;
+  const birthday = Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), ref.getUTCDate() + days);
+  return new Date(birthday).toISOString().slice(0, 10);
+}
+
 /** Return whether today is the birthday in UTC, or `null` for invalid input. */
 export function isBirthdayToday(
   nationalId: string,

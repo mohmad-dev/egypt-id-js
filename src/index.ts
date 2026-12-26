@@ -4,6 +4,7 @@ export {
   getBirthDate,
   getDaysUntilNextBirthday,
   getGender,
+  getNextBirthdayDate,
   isAdult,
   isBirthdayToday,
   isValidEgyptId,

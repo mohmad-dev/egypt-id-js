@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { getDaysUntilNextBirthday, isBirthdayToday } from '../src/index.js';
+import { describe, expect, it, vi } from 'vitest';
+import { getDaysUntilNextBirthday, getNextBirthdayDate, isBirthdayToday } from '../src/index.js';
 
 // The first ID is the existing fabricated README fixture. The leap-day
 // fixture is derived from it by changing the encoded birth date only.
@@ -31,6 +31,52 @@ describe('getDaysUntilNextBirthday', () => {
     expect(getDaysUntilNextBirthday(januaryId, 'not a date')).toBeNull();
     expect(getDaysUntilNextBirthday(januaryId, new Date(NaN))).toBeNull();
     expect(getDaysUntilNextBirthday(januaryId, '1990-01-01')).toBeNull();
+  });
+});
+
+describe('getNextBirthdayDate', () => {
+  it('returns the same day for a birthday today, ignoring time of day', () => {
+    expect(getNextBirthdayDate(januaryId, '2026-01-15T00:00:00Z')).toBe('2026-01-15');
+    expect(getNextBirthdayDate(januaryId, new Date('2026-01-15T23:59:00Z'))).toBe('2026-01-15');
+  });
+
+  it('returns a birthday later this year', () => {
+    expect(getNextBirthdayDate(januaryId, new Date(Date.UTC(2026, 0, 1)))).toBe('2026-01-15');
+  });
+
+  it('wraps into the next year if the birthday already passed', () => {
+    expect(getNextBirthdayDate(januaryId, '2026-01-16')).toBe('2027-01-15');
+    expect(getNextBirthdayDate(januaryId, '2026-12-31')).toBe('2027-01-15');
+  });
+
+  it('uses the UTC day of a reference date with an offset', () => {
+    // Already January 16 in Cairo, still January 15 in UTC.
+    expect(getNextBirthdayDate(januaryId, '2026-01-16T01:00:00+02:00')).toBe('2026-01-15');
+  });
+
+  it('uses March 1 for leap-day birthdays in non-leap years', () => {
+    expect(getNextBirthdayDate(leapId, '2025-02-28')).toBe('2025-03-01');
+    expect(getNextBirthdayDate(leapId, '2025-03-01')).toBe('2025-03-01');
+    expect(getNextBirthdayDate(leapId, '2024-02-28')).toBe('2024-02-29');
+    expect(getNextBirthdayDate(leapId, '2024-02-29')).toBe('2024-02-29');
+    expect(getNextBirthdayDate(leapId, '2024-03-01')).toBe('2025-03-01');
+    expect(getNextBirthdayDate(leapId, '2027-03-02')).toBe('2028-02-29');
+  });
+
+  it('uses today when no reference date is given', () => {
+    vi.useFakeTimers({ now: new Date('2026-06-01T12:00:00Z') });
+    try {
+      expect(getNextBirthdayDate(januaryId)).toBe('2027-01-15');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('returns null for invalid IDs and invalid reference dates', () => {
+    expect(getNextBirthdayDate('invalid', '2026-01-01')).toBeNull();
+    expect(getNextBirthdayDate(januaryId, 'not a date')).toBeNull();
+    expect(getNextBirthdayDate(januaryId, new Date(NaN))).toBeNull();
+    expect(getNextBirthdayDate(januaryId, '1990-01-01')).toBeNull();
   });
 });
 

@@ -75,6 +75,18 @@ getDaysUntilNextBirthday('29901150101234', '2026-01-15'); // 0
 getDaysUntilNextBirthday('invalid'); // null
 ```
 
+### `getNextBirthdayDate(id: string, referenceDate?: Date | string): string | null`
+
+Returns the UTC date of the next birthday as `yyyy-mm-dd` (the reference day itself on the birthday), or `null` for an invalid ID or reference date. The date defaults to today and can also be passed as a parseable date string. February 29 birthdays are observed on March 1 in non-leap years.
+
+```ts
+import { getNextBirthdayDate } from '@mohmad-dev/egypt-id-js';
+
+getNextBirthdayDate('29901150101234', '2026-01-15'); // '2026-01-15'
+getNextBirthdayDate('29901150101234', '2026-01-16'); // '2027-01-15'
+getNextBirthdayDate('invalid'); // null
+```
+
 ### `isBirthdayToday(id: string, referenceDate?: Date | string): boolean | null`
 
 Returns `true` when `getDaysUntilNextBirthday` returns zero, `false` on other days, and `null` for an invalid ID or reference date. It uses today's UTC date by default and observes February 29 birthdays on March 1 in non-leap years.
