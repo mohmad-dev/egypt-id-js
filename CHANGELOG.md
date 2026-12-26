@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.17.0 — 2026-12-26
+
+- Add `getBirthCentury(id)` helper that returns the century of birth, or `null` for invalid IDs. Thanks @k48561276-a11y for this contribution in PR #39!
+
+
 ## v1.16.0 — 2026-12-26
 
 - Add `getBirthMonth(id)` helper that returns the birth month (1-12) of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @k48561276-a11y for this contribution in PR #35!
