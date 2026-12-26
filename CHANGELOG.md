@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.16.0 — 2026-12-26
+
+- Add `getBirthMonth(id)` helper that returns the birth month (1-12) of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @k48561276-a11y for this contribution in PR #35!
+- Add `getBirthDay(id)` helper that returns the day of the month of birth (1-31) of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @Siddardha-CH for this contribution in PR #37!
+
 ## v1.15.0 — 2026-12-26
 
 - Add `getBirthYear(id)` helper that returns the birth year of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @aaqilmohamedkt for this contribution in PR #33!
