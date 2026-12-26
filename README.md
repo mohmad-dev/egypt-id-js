@@ -62,6 +62,18 @@ getBirthDate('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '1999-01-15'
 getBirthDate('29902300101234'); // null (Feb 30)
 ```
 
+### `getBirthCentury(id: string): 1900 | 2000 | null`
+
+Returns `1900` or `2000` based on the validated birth year. Invalid IDs, including impossible or future birth dates, return `null`.
+
+```ts
+import { getBirthCentury } from '@mohmad-dev/egypt-id-js';
+
+getBirthCentury('29912310101234'); // 1900 (December 31, 1999)
+getBirthCentury('30001010101234'); // 2000 (January 1, 2000)
+getBirthCentury('29902300101234'); // null (February 30)
+```
+
 ### `getBirthYear(id: string): number | null`
 
 Returns the four-digit birth year encoded in the ID, or `null` instead of throwing when the ID is invalid.

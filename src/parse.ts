@@ -174,6 +174,11 @@ export function getBirthDate(
   return tryParseEgyptId(nationalId, referenceDate)?.birthDate ?? null;
 }
 
+/** Return the encoded birth century, or `null` for an invalid ID. */
+export function getBirthCentury(nationalId: string): EgyptIdInfo['century'] | null {
+  return tryParseEgyptId(nationalId)?.century ?? null;
+}
+
 /** Return the birth month (1-12), or `null` for invalid IDs. */
 export function getBirthMonth(nationalId: string): number | null {
   const birthDate = getBirthDate(nationalId);
