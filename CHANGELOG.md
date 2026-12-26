@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.18.0 — 2026-12-26
+
+- Add `isBornInCentury(id, century)` helper matching two-digit century codes 19/20, false for invalid IDs/codes. Thanks @IrisBud for this contribution in PR #41!
+
 ## v1.17.0 — 2026-12-26
 
 - Add `getBirthCentury(id)` helper that returns the century of birth, or `null` for invalid IDs. Thanks @k48561276-a11y for this contribution in PR #39!
