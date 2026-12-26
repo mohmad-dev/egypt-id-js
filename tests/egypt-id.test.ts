@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthCentury, getBirthDate, getBirthDay, getBirthMonth, getBirthYear, getGender, getGovernorate, isAdult, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthCentury, getBirthDate, getBirthDay, getBirthMonth, getBirthYear, getGender, getGovernorate, isAdult, isBornInCentury, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -23,6 +23,18 @@ describe('@mohmad-dev/egypt-id-js', () => {
     expect(female.governorateAr).toBe('الإسكندرية');
     expect(female.gender).toBe('female');
     expect(female.age).toBe(21);
+  });
+
+  it('matches the two supported birth century codes using fabricated IDs', () => {
+    expect(isBornInCentury('29912310101234', 19)).toBe(true);
+    expect(isBornInCentury('29912310101234', 20)).toBe(false);
+    expect(isBornInCentury('30001010101234', 20)).toBe(true);
+    expect(isBornInCentury('29902300101234', 19)).toBe(false);
+    expect(isBornInCentury('invalid', 20)).toBe(false);
+  });
+
+  it.each([21, 2000, '20', null, undefined])('rejects invalid century %s', (century) => {
+    expect(isBornInCentury('30001010101234', century)).toBe(false);
   });
 
   it('getBirthCentury returns the century only after validating the full ID', () => {

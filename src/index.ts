@@ -12,6 +12,7 @@ export {
   getNextBirthdayDate,
   isAdult,
   isBirthdayToday,
+  isBornInCentury,
   isValidEgyptId,
   maskEgyptId,
   normalizeEgyptId,
