@@ -1,6 +1,6 @@
 {
   "name": "@mohmad-dev/egypt-id-js",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "Zero-dependency TypeScript parser and validator for 14-digit Egyptian National IDs (birth date, century, governorates, gender, age).",
   "keywords": [
     "egypt",
