@@ -86,6 +86,18 @@ getBirthMonth('٢٩٩١٢١٥٠١٠١٢٣٤'); // 12
 getBirthMonth('invalid'); // null
 ```
 
+### `getBirthDay(id: string): number | null`
+
+Returns the day of the month of birth, from 1 to 31, or `null` for an invalid ID.
+
+```ts
+import { getBirthDay } from '@mohmad-dev/egypt-id-js';
+
+getBirthDay('29901150101234'); // 15
+getBirthDay('29912010101234'); // 1
+getBirthDay('invalid'); // null
+```
+
 ### `getDaysUntilNextBirthday(id: string, referenceDate?: Date | string): number | null`
 
 Returns the number of UTC calendar days to the next birthday (`0` on the birthday itself), or `null` for an invalid ID or reference date. The date defaults to today and can also be passed as a parseable date string. February 29 birthdays are observed on March 1 in non-leap years.
