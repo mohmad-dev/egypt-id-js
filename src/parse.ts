@@ -282,6 +282,12 @@ export function getBirthYear(nationalId: string): number | null {
   return birthDate ? Number.parseInt(birthDate.slice(0, 4), 10) : null;
 }
 
+/** Return the first year of the birth decade (e.g. `1990`), or `null` for invalid IDs. */
+export function getBirthDecade(nationalId: string): number | null {
+  const year = getBirthYear(nationalId);
+  return year === null ? null : Math.floor(year / 10) * 10;
+}
+
 export function getAge(
   nationalId: string,
   referenceDate: Date = new Date(),

@@ -98,6 +98,18 @@ getBirthYear('30508200201241'); // 2005
 getBirthYear('invalid'); // null
 ```
 
+### `getBirthDecade(id: string): number | null`
+
+Returns the first year of the decade of birth, or `null` for an invalid ID.
+
+```ts
+import { getBirthDecade } from '@mohmad-dev/egypt-id-js';
+
+getBirthDecade('29901150101234'); // 1990
+getBirthDecade('30508200201241'); // 2000
+getBirthDecade('invalid'); // null
+```
+
 ### `getBirthMonth(id: string): number | null`
 
 Returns the birth month from 1 (January) to 12 (December), or `null` for an invalid ID.

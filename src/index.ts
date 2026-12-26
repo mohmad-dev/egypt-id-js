@@ -4,6 +4,7 @@ export {
   getBirthCentury,
   getBirthDate,
   getBirthDay,
+  getBirthDecade,
   getBirthMonth,
   getBirthYear,
   getDaysUntilNextBirthday,

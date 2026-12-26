@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthCentury, getBirthDate, getBirthDay, getBirthMonth, getBirthYear, getGender, getGovernorate, isAdult, isBornInCentury, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthCentury, getBirthDate, getBirthDay, getBirthDecade, getBirthMonth, getBirthYear, getGender, getGovernorate, isAdult, isBornInCentury, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -50,6 +50,15 @@ describe('@mohmad-dev/egypt-id-js', () => {
     expect(getBirthYear('29901150101234')).toBe(1999);
     expect(getBirthYear('30508200201241')).toBe(2005);
     expect(getBirthYear('invalid')).toBeNull();
+  });
+
+  it('getBirthDecade returns the first year of the decade or null', () => {
+    expect(getBirthDecade('29001010101234')).toBe(1990);
+    expect(getBirthDecade('29912310101234')).toBe(1990);
+    expect(getBirthDecade('30001010101234')).toBe(2000);
+    expect(getBirthDecade('30508200201241')).toBe(2000);
+    expect(getBirthDecade('29902300101234')).toBeNull();
+    expect(getBirthDecade('invalid')).toBeNull();
   });
 
   it('getBirthMonth returns a one-based month or null for invalid IDs', () => {
