@@ -217,6 +217,22 @@ export function getNextBirthdayDate(
   return new Date(birthday).toISOString().slice(0, 10);
 }
 
+/**
+ * Return the age the holder turns on their next UTC birthday. On the
+ * birthday itself, return the age they turn that day. Invalid input returns `null`.
+ */
+export function getNextBirthdayAge(
+  nationalId: string,
+  referenceDate: Date | string = new Date(),
+): number | null {
+  const ref = typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate;
+  if (typeof ref?.getTime !== 'function') return null;
+  const days = getDaysUntilNextBirthday(nationalId, ref);
+  if (days === null || !Number.isFinite(days)) return null;
+  const age = getAge(nationalId, ref);
+  return age === null || days === 0 ? age : age + 1;
+}
+
 /** Return whether today is the birthday in UTC, or `null` for invalid input. */
 export function isBirthdayToday(
   nationalId: string,

@@ -87,6 +87,18 @@ getNextBirthdayDate('29901150101234', '2026-01-16'); // '2027-01-15'
 getNextBirthdayDate('invalid'); // null
 ```
 
+### `getNextBirthdayAge(id: string, referenceDate?: Date | string): number | null`
+
+Returns the age the holder turns on their next UTC birthday, including the age they turn today if today is their birthday. Invalid IDs and reference dates return `null`. The date defaults to today, and February 29 birthdays are observed on March 1 in non-leap years.
+
+```ts
+import { getNextBirthdayAge } from '@mohmad-dev/egypt-id-js';
+
+getNextBirthdayAge('29901150101234', '2026-01-15'); // 27
+getNextBirthdayAge('29901150101234', '2026-01-16'); // 28
+getNextBirthdayAge('invalid'); // null
+```
+
 ### `isBirthdayToday(id: string, referenceDate?: Date | string): boolean | null`
 
 Returns `true` when `getDaysUntilNextBirthday` returns zero, `false` on other days, and `null` for an invalid ID or reference date. It uses today's UTC date by default and observes February 29 birthdays on March 1 in non-leap years.
