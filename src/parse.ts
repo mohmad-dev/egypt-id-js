@@ -250,6 +250,12 @@ export function isBirthdayToday(
  * getAge('29901150101234', new Date(Date.UTC(2026, 0, 15))); // 27
  * getAge('invalid'); // null
  */
+/** Return the four-digit birth year, or `null` for invalid IDs. */
+export function getBirthYear(nationalId: string): number | null {
+  const birthDate = tryParseEgyptId(nationalId)?.birthDate;
+  return birthDate ? Number.parseInt(birthDate.slice(0, 4), 10) : null;
+}
+
 export function getAge(
   nationalId: string,
   referenceDate: Date = new Date(),

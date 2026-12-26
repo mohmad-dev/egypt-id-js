@@ -2,6 +2,7 @@ export {
   formatEgyptId,
   getAge,
   getBirthDate,
+  getBirthYear,
   getDaysUntilNextBirthday,
   getGender,
   getNextBirthdayAge,
