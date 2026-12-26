@@ -1,6 +1,10 @@
 # Changelog
 
-## v1.14.0 — 2026-12-26
+## v1.15.0 — 2026-12-26
+
+- Add `getBirthYear(id)` helper that returns the birth year of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @aaqilmohamedkt for this contribution in PR #33!
+
+ ## v1.14.0 — 2026-12-26
 
 - Add `getNextBirthdayAge(id, referenceDate?)` helper that returns the age a valid Egyptian National ID holder turns on their next UTC birthday (the age they turn that day on the birthday itself, observing Feb 29 birthdays on Mar 1 in non-leap years), or `null` instead of throwing when the ID or reference date is invalid. Thanks @ShahadatTest for this contribution in PR #31!
 
