@@ -62,6 +62,18 @@ getBirthDate('  ٢٩٩٠١١٥٠١٠١٢٣٤  '); // '1999-01-15'
 getBirthDate('29902300101234'); // null (Feb 30)
 ```
 
+### `isBornInCentury(id: string, century: unknown): boolean`
+
+Use the two-digit code `19` for the 1900s or `20` for the 2000s. Invalid IDs and all other codes return `false`.
+
+```ts
+import { isBornInCentury } from '@mohmad-dev/egypt-id-js';
+
+isBornInCentury('29912310101234', 19); // true
+isBornInCentury('30001010101234', 20); // true
+isBornInCentury('30001010101234', '20'); // false
+```
+
 ### `getBirthCentury(id: string): 1900 | 2000 | null`
 
 Returns `1900` or `2000` based on the validated birth year. Invalid IDs, including impossible or future birth dates, return `null`.
@@ -314,6 +326,7 @@ function validateNationalId(value: string): string | null {
 
 - Zero runtime dependencies; ESM + CommonJS + TypeScript types; Node.js 18+.
 - Century, real calendar-date, future-date and governorate checks.
+- Use `getBirthCentury` to read the century or `isBornInCentury` to match its two-digit code.
 - Eastern Arabic digit input; masking helper for logs and UIs.
 
 ## Limitations

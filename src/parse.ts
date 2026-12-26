@@ -179,6 +179,15 @@ export function getBirthCentury(nationalId: string): EgyptIdInfo['century'] | nu
   return tryParseEgyptId(nationalId)?.century ?? null;
 }
 
+/**
+ * Match the two-digit century code (19 for the 1900s, 20 for the 2000s).
+ * Invalid IDs and unsupported codes return false.
+ */
+export function isBornInCentury(nationalId: string, century: unknown): boolean {
+  if (century !== 19 && century !== 20) return false;
+  return getBirthCentury(nationalId) === century * 100;
+}
+
 /** Return the birth month (1-12), or `null` for invalid IDs. */
 export function getBirthMonth(nationalId: string): number | null {
   const birthDate = getBirthDate(nationalId);
