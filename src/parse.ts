@@ -14,6 +14,9 @@ export interface EgyptIdInfo {
 }
 
 export function normalizeEgyptId(nationalId: string): string {
+  if (typeof nationalId !== 'string') {
+    throw new TypeError('Egyptian National ID must be a string.');
+  }
   return nationalId
     .trim()
     .replace(/[\s-]+/g, '')
@@ -22,6 +25,9 @@ export function normalizeEgyptId(nationalId: string): string {
 }
 
 export function parseEgyptId(nationalId: string, referenceDate: Date = new Date()): EgyptIdInfo {
+  if (!(referenceDate instanceof Date) || Number.isNaN(referenceDate.getTime())) {
+    throw new TypeError('referenceDate must be a valid Date.');
+  }
   const id = normalizeEgyptId(nationalId);
 
   if (!/^[23]\d{13}$/.test(id)) {
