@@ -1,0 +1,28 @@
+name: Bug report
+description: Report incorrect parsing or validation behavior
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste a real person's national ID. Use a clearly synthetic
+        14-digit number that reproduces the problem.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction (synthetic ID only)
+      placeholder: "parseEgyptId('29901150101234') // expected …, got …"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version and runtime (Node/browser)
+    validations:
+      required: true
