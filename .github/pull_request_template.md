@@ -1,12 +1,23 @@
-## What changed
+## What does this change?
 
-<!-- One focused change. Link the issue it addresses, if any. -->
+<!-- One or two sentences. Link the issue it addresses, e.g. Closes #123. -->
+
+## Type of change
+
+- [ ] New helper / feature
+- [ ] Bug fix
+- [ ] Tests only
+- [ ] Documentation only
+- [ ] Other (describe above)
+
+## Checklist
+
+- [ ] Tests added or updated (valid, boundary, and invalid inputs)
+- [ ] `npm test`, `npm run typecheck`, and `npm run build` pass
+- [ ] New public API exported from `src/index.ts` and documented in the README
+- [ ] Only fabricated National ID numbers used — no real personal data
+- [ ] CHANGELOG left to the maintainer
 
 ## Verification
 
-- [ ] `npm test`
-- [ ] `npm run typecheck`
-- [ ] `npm run build`
-- [ ] Tests added/updated for behavior changes
-- [ ] `CHANGELOG.md` bullet added under `## Unreleased` (no version bump)
-- [ ] Only synthetic national IDs used in code, tests, and this description
+<!-- What did you run, and what was the result? -->
