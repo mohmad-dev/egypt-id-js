@@ -3,36 +3,42 @@ export interface GovernorateInfo {
   en: string;
 }
 
-export const EGYPT_GOVERNORATES: Record<string, GovernorateInfo> = {
-  '01': { ar: 'القاهرة', en: 'Cairo' },
-  '02': { ar: 'الإسكندرية', en: 'Alexandria' },
-  '03': { ar: 'بورسعيد', en: 'Port Said' },
-  '04': { ar: 'السويس', en: 'Suez' },
-  '11': { ar: 'دمياط', en: 'Damietta' },
-  '12': { ar: 'الدقهلية', en: 'Dakahlia' },
-  '13': { ar: 'الشرقية', en: 'Sharqia' },
-  '14': { ar: 'القليوبية', en: 'Qalyubia' },
-  '15': { ar: 'كفر الشيخ', en: 'Kafr El Sheikh' },
-  '16': { ar: 'الغربية', en: 'Gharbia' },
-  '17': { ar: 'المنوفية', en: 'Monufia' },
-  '18': { ar: 'البحيرة', en: 'Beheira' },
-  '19': { ar: 'الإسماعيلية', en: 'Ismailia' },
-  '21': { ar: 'الجيزة', en: 'Giza' },
-  '22': { ar: 'بني سويف', en: 'Beni Suef' },
-  '23': { ar: 'الفيوم', en: 'Fayoum' },
-  '24': { ar: 'المنيا', en: 'Minya' },
-  '25': { ar: 'أسيوط', en: 'Assiut' },
-  '26': { ar: 'سوهاج', en: 'Sohag' },
-  '27': { ar: 'قنا', en: 'Qena' },
-  '28': { ar: 'أسوان', en: 'Aswan' },
-  '29': { ar: 'الأقصر', en: 'Luxor' },
-  '31': { ar: 'البحر الأحمر', en: 'Red Sea' },
-  '32': { ar: 'الوادي الجديد', en: 'New Valley' },
-  '33': { ar: 'مطروح', en: 'Matrouh' },
-  '34': { ar: 'شمال سيناء', en: 'North Sinai' },
-  '35': { ar: 'جنوب سيناء', en: 'South Sinai' },
-  '88': { ar: 'خارج الجمهورية', en: 'Outside Egypt' },
-};
+/**
+ * Governorate table keyed by the two-digit code in digits 8-9 of the ID.
+ * Deeply frozen: consumers must not be able to mutate the table the
+ * parser validates against.
+ */
+export const EGYPT_GOVERNORATES: Readonly<Record<string, Readonly<GovernorateInfo>>> =
+  Object.freeze({
+    '01': Object.freeze({ ar: 'القاهرة', en: 'Cairo' }),
+    '02': Object.freeze({ ar: 'الإسكندرية', en: 'Alexandria' }),
+    '03': Object.freeze({ ar: 'بورسعيد', en: 'Port Said' }),
+    '04': Object.freeze({ ar: 'السويس', en: 'Suez' }),
+    '11': Object.freeze({ ar: 'دمياط', en: 'Damietta' }),
+    '12': Object.freeze({ ar: 'الدقهلية', en: 'Dakahlia' }),
+    '13': Object.freeze({ ar: 'الشرقية', en: 'Sharqia' }),
+    '14': Object.freeze({ ar: 'القليوبية', en: 'Qalyubia' }),
+    '15': Object.freeze({ ar: 'كفر الشيخ', en: 'Kafr El Sheikh' }),
+    '16': Object.freeze({ ar: 'الغربية', en: 'Gharbia' }),
+    '17': Object.freeze({ ar: 'المنوفية', en: 'Monufia' }),
+    '18': Object.freeze({ ar: 'البحيرة', en: 'Beheira' }),
+    '19': Object.freeze({ ar: 'الإسماعيلية', en: 'Ismailia' }),
+    '21': Object.freeze({ ar: 'الجيزة', en: 'Giza' }),
+    '22': Object.freeze({ ar: 'بني سويف', en: 'Beni Suef' }),
+    '23': Object.freeze({ ar: 'الفيوم', en: 'Fayoum' }),
+    '24': Object.freeze({ ar: 'المنيا', en: 'Minya' }),
+    '25': Object.freeze({ ar: 'أسيوط', en: 'Assiut' }),
+    '26': Object.freeze({ ar: 'سوهاج', en: 'Sohag' }),
+    '27': Object.freeze({ ar: 'قنا', en: 'Qena' }),
+    '28': Object.freeze({ ar: 'أسوان', en: 'Aswan' }),
+    '29': Object.freeze({ ar: 'الأقصر', en: 'Luxor' }),
+    '31': Object.freeze({ ar: 'البحر الأحمر', en: 'Red Sea' }),
+    '32': Object.freeze({ ar: 'الوادي الجديد', en: 'New Valley' }),
+    '33': Object.freeze({ ar: 'مطروح', en: 'Matrouh' }),
+    '34': Object.freeze({ ar: 'شمال سيناء', en: 'North Sinai' }),
+    '35': Object.freeze({ ar: 'جنوب سيناء', en: 'South Sinai' }),
+    '88': Object.freeze({ ar: 'خارج الجمهورية', en: 'Outside Egypt' }),
+  });
 
 /**
  * Look up a governorate by its two-digit code, without parsing a full ID.
