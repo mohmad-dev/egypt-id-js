@@ -1,0 +1,18 @@
+name: Feature request
+description: Propose new API or behavior (see the API surface policy in CONTRIBUTING.md)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Concrete use case
+      description: What are you building, and why can't the existing exports serve it in a line or two?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API / behavior
+      description: Signature, return value for invalid IDs, and reference-date behavior. Synthetic IDs only.
+    validations:
+      required: true
