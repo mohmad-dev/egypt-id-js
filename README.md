@@ -161,6 +161,20 @@ isBornOnWeekend('30001170101234'); // false (Monday, 2000-01-17)
 isBornOnWeekend('invalid'); // null
 ```
 
+### `isBornOnDayOfMonth(id: string, day: number): boolean`
+
+Returns `true` when the ID is valid and the birth day of the month equals `day` (1–31), and `false` for non-matching days, invalid IDs, or invalid day values.
+
+```ts
+import { isBornOnDayOfMonth } from '@mohmad-dev/egypt-id-js';
+
+// Fabricated IDs, for demonstration only.
+isBornOnDayOfMonth('29901150101234', 15); // true (1999-01-15)
+isBornOnDayOfMonth('29901150101234', 20); // false
+isBornOnDayOfMonth('invalid', 15); // false
+isBornOnDayOfMonth('29901150101234', 32); // false
+```
+
 ### `getAgeGroup(id: string, referenceDate?: Date): 'child' | 'teen' | 'adult' | 'senior' | null`
 
 Returns `'child'` (under 13), `'teen'` (13-17), `'adult'` (18-59) or `'senior'` (60+) as of `referenceDate` (defaults to today), or `null` instead of throwing when the ID is invalid.
@@ -498,70 +512,3 @@ Parses a 14-digit ID and returns an `EgyptIdInfo` object. Input may use Western 
 | `governorateEn` | `string` | Governorate name in English, e.g. `'Cairo'`. |
 | `gender` | `EgyptIdGender` (`'male' \| 'female'`) | From digit 13: odd is male, even is female. |
 | `age` | `number` | Age in whole years as of `referenceDate`. |
-
-#### Errors
-
-Invalid input throws a plain `Error` whose message says what failed, checked in this order:
-
-| Message | Meaning |
-| --- | --- |
-| `Egyptian National ID must be 14 digits starting with 2 or 3.` | Not exactly 14 digits after normalization, or digit 1 is not `2` (1900s) / `3` (2000s). |
-| `Egyptian National ID contains an invalid birth date.` | Digits 2-7 are not a real calendar date (e.g. Feb 30). |
-| `Egyptian National ID birth date cannot be in the future.` | Birth date is after `referenceDate`. |
-| `Unknown Egyptian governorate code [99].` | Digits 8-9 are not a known governorate code (01-04, 11-19, 21-29, 31-35, or 88); the message contains the actual code. |
-
-Note: the final check digit is **not** verified — its algorithm is not publicly documented — so a structurally valid ID can still be a fabricated number. Treat a successful parse as "well-formed", not as proof of identity.
-
-### `EGYPT_GOVERNORATES`
-
-The governorate table used by the parser, exported for building dropdowns. It is an object keyed by two-digit code; each value is a `GovernorateInfo` (`{ ar, en }`):
-
-```ts
-import { EGYPT_GOVERNORATES } from '@mohmad-dev/egypt-id-js';
-
-EGYPT_GOVERNORATES['01']; // { ar: 'القاهرة', en: 'Cairo' }
-Object.entries(EGYPT_GOVERNORATES); // all 28 [code, { ar, en }] pairs, e.g. for a <select>
-```
-
-## Example: validating a form field
-
-```ts
-import { parseEgyptId } from '@mohmad-dev/egypt-id-js';
-
-function validateNationalId(value: string): string | null {
-  try {
-    const result = parseEgyptId(value);
-    // Prefill the form from the ID:
-    // result.birthDate, result.governorateAr, result.gender
-    return null; // valid
-  } catch {
-    return 'الرقم القومي غير صحيح';
-  }
-}
-```
-
-## Features
-
-- Zero runtime dependencies; ESM + CommonJS + TypeScript types; Node.js 18+.
-- Century, real calendar-date, future-date and governorate checks.
-- Use `getBirthCentury` to read the century or `isBornInCentury` to match its two-digit code.
-- Eastern Arabic digit input; masking helper for logs and UIs.
-
-## Limitations
-
-- Format validation only: no check digit, and no proof an ID was ever issued.
-- Only century digits `2` and `3` are accepted; governorate codes are limited to the built-in table.
-- Age and the future-date check are computed in UTC against `referenceDate`.
-- National IDs are personal data; avoid logging them unmasked.
-
-## Scripts
-
-```bash
-npm run typecheck
-npm test
-npm run build
-```
-
-## License
-
-MIT © [mohmad-dev](https://github.com/mohmad-dev)

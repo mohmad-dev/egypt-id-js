@@ -568,3 +568,14 @@ export function getAgeInDays(
   const today = Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), ref.getUTCDate());
   return (today - Date.parse(`${birthDate}T00:00:00Z`)) / 86_400_000;
 }
+
+/**
+ * Return `true` when the National ID is valid and the birth day of the month
+ * equals `day` (an integer from 1 to 31), or `false` for non-matching days,
+ * invalid IDs, or invalid day values.
+ */
+export function isBornOnDayOfMonth(nationalId: string, day: number): boolean {
+  if (!Number.isInteger(day) || day < 1 || day > 31) return false;
+  const birthDay = getBirthDay(nationalId);
+  return birthDay !== null && birthDay === day;
+}

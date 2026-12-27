@@ -23,6 +23,7 @@ export {
   getZodiacSign,
   isAdult,
   isBirthdayToday,
+  isBornOnDayOfMonth,
   isBornOnWeekend,
   isBornInGovernorate,
   isBornInCentury,
