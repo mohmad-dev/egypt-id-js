@@ -5,6 +5,10 @@
 
 Zero-dependency TypeScript parser and validator for **14-digit Egyptian National IDs** (birth date, century, governorate, gender, age, and Eastern Arabic digit support).
 
+> **Scope:** this is *structural* validation only. The final check digit is
+> not verified (its algorithm is not publicly documented) and a well-formed
+> ID is not proof that it was ever issued. See [Limitations](#limitations).
+>
 > Companion Laravel package: **[mohmad-dev/laravel-egypt-id](https://github.com/mohmad-dev/laravel-egypt-id)**
 
 ## Installation
@@ -183,7 +187,7 @@ Returns `'child'` (under 13), `'teen'` (13-17), `'adult'` (18-59) or `'senior'` 
 import { getAgeGroup } from '@mohmad-dev/egypt-id-js';
 
 getAgeGroup('29901150101234', new Date(Date.UTC(2026, 0, 15))); // 'adult'
-getAgeGroup('30508200201241', new Date(Date.UTC(2026, 0, 15))); // 'child'
+getAgeGroup('30508200201241', new Date(Date.UTC(2026, 0, 15))); // 'adult' (born 2005-08-20)
 getAgeGroup('invalid'); // null
 ```
 
@@ -451,7 +455,7 @@ const results = parseEgyptIdBatch(['29901150101234', 'invalid']);
 // results[0]?.birthDate === '1999-01-15', results[1] === null
 ```
 
-### `isValidEgyptId(id: string): boolean`
+### `isValidEgyptId(id: string, referenceDate?: Date): boolean`
 
 Returns `true` when the ID parses successfully, `false` otherwise. Never throws — use it for form validation where you only need a yes/no answer.
 
@@ -558,7 +562,6 @@ function validateNationalId(value: string): string | null {
 
 - Zero runtime dependencies; ESM + CommonJS + TypeScript types; Node.js 18+.
 - Century, real calendar-date, future-date and governorate checks.
-- Use `getBirthCentury` to read the century or `isBornInCentury` to match its two-digit code.
 - Eastern Arabic digit input; masking helper for logs and UIs.
 
 ## Limitations
