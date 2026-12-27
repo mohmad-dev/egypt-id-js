@@ -50,14 +50,6 @@ Node 18, 20, and 22 for every pull request.
 - [ ] CHANGELOG is left to the maintainer, who records releases and
       credits contributors there.
 
-## API surface policy
-
-Every exported helper is a permanent maintenance and compatibility cost, so
-the bar for new API is deliberately high: open an issue first with a concrete
-use case the existing exports cannot already serve in a line or two. One-line
-derivations of fields already present on `EgyptIdInfo` will normally be
-declined, however well implemented — prefer composing the existing API.
-
 ## Good first contributions
 
 - More test cases for governorate codes, century handling, and
