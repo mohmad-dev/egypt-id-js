@@ -188,6 +188,18 @@ export function isBornInCentury(nationalId: string, century: unknown): boolean {
   return getBirthCentury(nationalId) === century * 100;
 }
 
+/**
+ * Return the three serial digits that precede the gender digit as a string
+ * (leading zeros preserved), or `null` for invalid IDs.
+ *
+ * @example
+ * getSerialNumber('29901150101234'); // '012'
+ * getSerialNumber('invalid'); // null
+ */
+export function getSerialNumber(nationalId: string): string | null {
+  return tryParseEgyptId(nationalId)?.id.slice(9, 12) ?? null;
+}
+
 /** Return the birth month (1-12), or `null` for invalid IDs. */
 export function getBirthMonth(nationalId: string): number | null {
   const birthDate = getBirthDate(nationalId);

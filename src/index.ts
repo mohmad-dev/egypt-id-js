@@ -10,6 +10,7 @@ export {
   getGender,
   getNextBirthdayAge,
   getNextBirthdayDate,
+  getSerialNumber,
   isAdult,
   isBirthdayToday,
   isBornInCentury,

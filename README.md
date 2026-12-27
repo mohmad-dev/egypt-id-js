@@ -98,6 +98,17 @@ getBirthYear('30508200201241'); // 2005
 getBirthYear('invalid'); // null
 ```
 
+### `getSerialNumber(id: string): string | null`
+
+Returns the three serial digits that precede the gender digit as a string (leading zeros preserved), or `null` instead of throwing when the ID is invalid.
+
+```ts
+import { getSerialNumber } from '@mohmad-dev/egypt-id-js';
+
+getSerialNumber('29901150101234'); // '012'
+getSerialNumber('invalid'); // null
+```
+
 ### `getBirthMonth(id: string): number | null`
 
 Returns the birth month from 1 (January) to 12 (December), or `null` for an invalid ID.
