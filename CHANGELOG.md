@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- Fix: an invalid `referenceDate` no longer produces `age: NaN` with
+  `isValidEgyptId` returning `true`. `parseEgyptId` throws a `TypeError`;
+  the non-throwing helpers return `false`/`null`, and
+  `validateEgyptIdDetailed` reports the new `invalid-reference-date` code.
+- Fix: `EGYPT_GOVERNORATES` is now deeply frozen (and typed `Readonly`), so
+  consumers cannot mutate the table the parser validates against.
+- Fix: `normalizeEgyptId` throws a clear `TypeError` for non-string input
+  from plain-JavaScript callers.
+- Docs: corrected the `getAgeGroup` README example, documented the
+  `referenceDate` parameter of `isValidEgyptId`, and stated the
+  structural-validation scope up front.
+- Add `SECURITY.md`, issue/PR templates and Dependabot; harden CI
+  (least-privilege permissions, `npm ci`, Node 24) and the npm publish
+  workflow (typecheck + tests before build, provenance, release-tag /
+  package-version match).
+
 ## v1.27.0 — 2026-12-27
 
 - Add `isBornInYear(id, year)` helper that returns true if the birth year matches, or `null` for invalid IDs or years. Thanks @Devesh-Yadav10 for this contribution in PR #89!
@@ -64,7 +82,7 @@
 
 - Add `getBirthYear(id)` helper that returns the birth year of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @aaqilmohamedkt for this contribution in PR #33!
 
- ## v1.14.0 — 2026-12-26
+## v1.14.0 — 2026-12-26
 
 - Add `getNextBirthdayAge(id, referenceDate?)` helper that returns the age a valid Egyptian National ID holder turns on their next UTC birthday (the age they turn that day on the birthday itself, observing Feb 29 birthdays on Mar 1 in non-leap years), or `null` instead of throwing when the ID or reference date is invalid. Thanks @ShahadatTest for this contribution in PR #31!
 
