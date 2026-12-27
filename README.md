@@ -209,6 +209,22 @@ getBirthQuarter('29901150101234'); // 1
 getBirthQuarter('invalid'); // null
 ```
 
+### `getBirthSeason(id: string): EgyptIdBirthSeason | null`
+
+Returns the season of birth based on the birth month (`'winter'` for Dec–Feb, `'spring'` for Mar–May, `'summer'` for Jun–Aug, `'autumn'` for Sep–Nov), or `null` for an invalid ID.
+
+```ts
+import { getBirthSeason } from '@mohmad-dev/egypt-id-js';
+
+// Fabricated ID fixtures
+getBirthSeason('29912150101234'); // 'winter' (December)
+getBirthSeason('29901150101234'); // 'winter' (January)
+getBirthSeason('29904150101234'); // 'spring' (April)
+getBirthSeason('29907150101234'); // 'summer' (July)
+getBirthSeason('29910150101234'); // 'autumn' (October)
+getBirthSeason('invalid'); // null
+```
+
 ### `getBirthWeekday(id: string): number | null`
 
 Returns the weekday of birth as a number from `0` (Sunday) to `6` (Saturday), as `Date.getUTCDay()` counts, or `null` for an invalid ID.

@@ -10,6 +10,7 @@ export {
   getBirthDay,
   getBirthMonth,
   getBirthQuarter,
+  getBirthSeason,
   getBirthWeekday,
   getBirthYear,
   getDaysUntilNextBirthday,
@@ -34,7 +35,7 @@ export {
   tryParseEgyptId,
   wasBornInLeapYear,
 } from './parse.js';
-export type { EgyptIdAgeGroup, EgyptIdGender, EgyptIdInfo, MaskEgyptIdOptions } from './parse.js';
+export type { EgyptIdAgeGroup, EgyptIdBirthSeason, EgyptIdGender, EgyptIdInfo, MaskEgyptIdOptions } from './parse.js';
 export { EGYPT_GOVERNORATES, getGovernorate } from './governorates.js';
 export type { EgyptIdZodiacSign } from './parse.js';
 export type { GovernorateInfo } from './governorates.js';

@@ -408,6 +408,22 @@ export function getBirthQuarter(nationalId: string): number | null {
   return Math.floor((month - 1) / 3) + 1;
 }
 
+export type EgyptIdBirthSeason = 'winter' | 'spring' | 'summer' | 'autumn';
+
+/**
+ * Return the birth season based on the birth month: `'winter'` (Dec-Feb),
+ * `'spring'` (Mar-May), `'summer'` (Jun-Aug), or `'autumn'` (Sep-Nov),
+ * or `null` for invalid IDs.
+ */
+export function getBirthSeason(nationalId: string): EgyptIdBirthSeason | null {
+  const month = getBirthMonth(nationalId);
+  if (month === null) return null;
+  if (month === 12 || month <= 2) return 'winter';
+  if (month <= 5) return 'spring';
+  if (month <= 8) return 'summer';
+  return 'autumn';
+}
+
 /**
  * Return the weekday of birth, `0` for Sunday to `6` for Saturday (as
  * `Date.getUTCDay()` counts), or `null` for invalid IDs.
