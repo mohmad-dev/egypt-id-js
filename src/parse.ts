@@ -342,3 +342,25 @@ export function isAdult(
   const age = getAge(nationalId, referenceDate);
   return age === null ? null : age >= minAge;
 }
+
+export type EgyptIdAgeGroup = 'child' | 'teen' | 'adult' | 'senior';
+
+/**
+ * Return the age group as of `referenceDate` (defaulting to today): `'child'`
+ * (under 13), `'teen'` (13-17), `'adult'` (18-59) or `'senior'` (60+).
+ * Invalid IDs return `null` instead of throwing.
+ *
+ * @example
+ * getAgeGroup('29901150101234', new Date(Date.UTC(2026, 0, 15))); // 'adult'
+ * getAgeGroup('invalid'); // null
+ */
+export function getAgeGroup(
+  nationalId: string,
+  referenceDate: Date = new Date(),
+): EgyptIdAgeGroup | null {
+  const age = getAge(nationalId, referenceDate);
+  if (age === null) return null;
+  if (age < 13) return 'child';
+  if (age < 18) return 'teen';
+  return age < 60 ? 'adult' : 'senior';
+}

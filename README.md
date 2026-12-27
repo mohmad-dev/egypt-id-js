@@ -109,6 +109,18 @@ getSerialNumber('29901150101234'); // '012'
 getSerialNumber('invalid'); // null
 ```
 
+### `getAgeGroup(id: string, referenceDate?: Date): 'child' | 'teen' | 'adult' | 'senior' | null`
+
+Returns `'child'` (under 13), `'teen'` (13-17), `'adult'` (18-59) or `'senior'` (60+) as of `referenceDate` (defaults to today), or `null` instead of throwing when the ID is invalid.
+
+```ts
+import { getAgeGroup } from '@mohmad-dev/egypt-id-js';
+
+getAgeGroup('29901150101234', new Date(Date.UTC(2026, 0, 15))); // 'adult'
+getAgeGroup('30508200201241', new Date(Date.UTC(2026, 0, 15))); // 'child'
+getAgeGroup('invalid'); // null
+```
+
 ### `getBirthMonth(id: string): number | null`
 
 Returns the birth month from 1 (January) to 12 (December), or `null` for an invalid ID.
