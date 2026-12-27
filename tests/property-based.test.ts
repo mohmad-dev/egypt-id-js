@@ -29,7 +29,7 @@ const pad = (n: number, w: number) => String(n).padStart(w, '0');
 
 function generatedValidId(rand: () => number) {
   const century = rand() < 0.5 ? 2 : 3;
-  const yy = Math.floor(rand() * 100);
+  const yy = Math.floor(rand() * (century === 2 ? 100 : 27)); // keep birth year <= 2026
   const year = (century === 2 ? 1900 : 2000) + yy;
   const month = 1 + Math.floor(rand() * 12);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
