@@ -18,7 +18,7 @@
   "homepage": "https://github.com/mohmad-dev/egypt-id-js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mohmad-dev/egypt-id-js.git"
+    "url": "git+https://github.com/mohmad-dev/egypt-id-js.git"
   },
   "license": "MIT",
   "author": "mohmad-dev <dev.moe.ahmed@gmail.com>",
@@ -39,7 +39,8 @@
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "engines": {
     "node": ">=18"
@@ -48,5 +49,13 @@
     "tsup": "^8.4.0",
     "typescript": "^5.8.0",
     "vitest": "^3.1.0"
+  },
+  "bugs": {
+    "url": "https://github.com/mohmad-dev/egypt-id-js/issues"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
