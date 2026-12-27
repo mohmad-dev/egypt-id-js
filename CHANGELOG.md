@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.21.0 — 2026-12-27
+
+- Add `getAgeGroup(id)` helper that returns the age group of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @rajumuke-dev for this contribution in PR #58!
+
 ## v1.20.0 — 2026-12-27
 
 - Add `getBirthQuarter(id)` helper that returns the calendar quarter of birth (1-4), or `null` for invalid IDs. Thanks @TariQMah for this contribution in PR #57!
