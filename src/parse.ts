@@ -294,6 +294,12 @@ export function getBirthYear(nationalId: string): number | null {
   return birthDate ? Number.parseInt(birthDate.slice(0, 4), 10) : null;
 }
 
+/** Return whether the birth year is a leap year, or `null` for invalid IDs. */
+export function wasBornInLeapYear(nationalId: string): boolean | null {
+  const year = getBirthYear(nationalId);
+  return year === null ? null : (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
 /** Return the birth quarter (1-4), or `null` for invalid IDs. */
 export function getBirthQuarter(nationalId: string): number | null {
   const birthDate = tryParseEgyptId(nationalId)?.birthDate;

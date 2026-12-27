@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthCentury, getBirthDate, getBirthDay, getBirthMonth, getBirthYear, getGender, getGovernorate, getSerialNumber, isAdult, isBornInCentury, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId } from '../src/index.js';
+import { EGYPT_GOVERNORATES, formatEgyptId, getAge, getBirthCentury, getBirthDate, getBirthDay, getBirthMonth, getBirthYear, getGender, getGovernorate, getSerialNumber, isAdult, isBornInCentury, isValidEgyptId, maskEgyptId, normalizeEgyptId, parseEgyptId, parseEgyptIdBatch, tryParseEgyptId, wasBornInLeapYear } from '../src/index.js';
 
 describe('@mohmad-dev/egypt-id-js', () => {
   const ref = new Date(Date.UTC(2026, 11, 24));
@@ -51,6 +51,15 @@ describe('@mohmad-dev/egypt-id-js', () => {
     expect(getSerialNumber('30508200201241')).toBe('012');
     expect(getSerialNumber('29901150100034')).toBe('000');
     expect(getSerialNumber('invalid')).toBeNull();
+  });
+
+  it('wasBornInLeapYear follows Gregorian leap rules and returns null for invalid IDs', () => {
+    expect(wasBornInLeapYear('30002290101234')).toBe(true);
+    expect(wasBornInLeapYear('30408200201241')).toBe(true);
+    expect(wasBornInLeapYear('29901150101234')).toBe(false);
+    expect(wasBornInLeapYear('20001150101234')).toBe(false);
+    expect(wasBornInLeapYear('29902300101234')).toBeNull();
+    expect(wasBornInLeapYear('invalid')).toBeNull();
   });
 
   it('getBirthYear returns the birth year or null', () => {

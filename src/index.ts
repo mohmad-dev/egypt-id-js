@@ -21,6 +21,7 @@ export {
   parseEgyptId,
   parseEgyptIdBatch,
   tryParseEgyptId,
+  wasBornInLeapYear,
 } from './parse.js';
 export type { EgyptIdGender, EgyptIdInfo, MaskEgyptIdOptions } from './parse.js';
 export { EGYPT_GOVERNORATES, getGovernorate } from './governorates.js';

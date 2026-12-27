@@ -109,6 +109,18 @@ getSerialNumber('29901150101234'); // '012'
 getSerialNumber('invalid'); // null
 ```
 
+### `wasBornInLeapYear(id: string): boolean | null`
+
+Returns `true` when the birth year is a leap year and `false` otherwise, or `null` instead of throwing when the ID is invalid.
+
+```ts
+import { wasBornInLeapYear } from '@mohmad-dev/egypt-id-js';
+
+wasBornInLeapYear('30002290101234'); // true (2000-02-29)
+wasBornInLeapYear('29901150101234'); // false (1999)
+wasBornInLeapYear('invalid'); // null
+```
+
 ### `getBirthMonth(id: string): number | null`
 
 Returns the birth month from 1 (January) to 12 (December), or `null` for an invalid ID.
