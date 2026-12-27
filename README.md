@@ -122,6 +122,19 @@ getBirthDay('29912010101234'); // 1
 getBirthDay('invalid'); // null
 ```
 
+### `getSerialNumber(id: string): string | null`
+
+Returns the three-digit serial sequence from a valid Egyptian National ID. The
+result is a string so leading zeroes are preserved. Invalid IDs return `null`.
+
+```ts
+import { getSerialNumber } from '@mohmad-dev/egypt-id-js';
+
+getSerialNumber('29901150101234'); // '012'
+getSerialNumber('29001010123457'); // '234'
+getSerialNumber('invalid'); // null
+```
+
 ### `getDaysUntilNextBirthday(id: string, referenceDate?: Date | string): number | null`
 
 Returns the number of UTC calendar days to the next birthday (`0` on the birthday itself), or `null` for an invalid ID or reference date. The date defaults to today and can also be passed as a parseable date string. February 29 birthdays are observed on March 1 in non-leap years.

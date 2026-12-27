@@ -201,6 +201,14 @@ export function getBirthDay(nationalId: string): number | null {
 }
 
 /**
+ * Return the three-digit serial sequence from a valid Egyptian National ID.
+ * The sequence is kept as a string so leading zeroes are preserved.
+ */
+export function getSerialNumber(nationalId: string): string | null {
+  return tryParseEgyptId(nationalId)?.id.slice(9, 12) ?? null;
+}
+
+/**
  * Count UTC calendar days until the next birthday, or return `null` for
  * invalid IDs or reference dates. February 29 is observed on March 1 in
  * non-leap years, matching the age helper's birthday boundary.
