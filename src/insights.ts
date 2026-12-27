@@ -3,7 +3,8 @@ import { normalizeEgyptId, parseEgyptId, tryParseEgyptId, type EgyptIdInfo } fro
 
 export type EgyptIdErrorCode =
   | 'empty' | 'non-digit' | 'invalid-length' | 'invalid-century'
-  | 'invalid-date' | 'future-date' | 'unknown-governorate';
+  | 'invalid-date' | 'future-date' | 'unknown-governorate'
+  | 'invalid-reference-date';
 
 export interface EgyptIdValidationError { code: EgyptIdErrorCode; message: string }
 export interface EgyptIdValidationResult {
@@ -25,6 +26,11 @@ export function validateEgyptIdDetailed(
 ): EgyptIdValidationResult {
   const normalized = typeof nationalId === 'string' ? normalizeEgyptId(nationalId) : '';
   const errors: EgyptIdValidationError[] = [];
+  if (!(referenceDate instanceof Date) || Number.isNaN(referenceDate.getTime())) {
+    return { valid: false, normalized, info: null,
+      errors: [{ code: 'invalid-reference-date',
+        message: 'referenceDate must be a valid Date.' }] };
+  }
   if (!normalized) {
     return { valid: false, normalized, info: null,
       errors: [{ code: 'empty', message: 'National ID is empty.' }] };
