@@ -133,6 +133,8 @@ import (rejected rows, duplicates, summary), a framework-free API
 handler with an 18+ age gate that never echoes the full ID, and a Zod
 form example ([`examples/zod-form.mjs`](examples/zod-form.mjs)).
 
+Prefer to try it first? Open the [interactive playground](docs/playground.html) — paste a fabricated ID and see the parsed fields or detailed error codes live, entirely in your browser.
+
 ### Next.js Server Action
 
 Validate on the server, return stable error codes, and never echo the
