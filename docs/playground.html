@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>egypt-id-js playground</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 42rem; padding: 1rem; line-height: 1.5; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .privacy { border: 1px solid currentColor; border-radius: .5rem; padding: .75rem 1rem; }
+  label { display: block; font-weight: 600; margin-block-start: 1rem; }
+  input { box-sizing: border-box; width: 100%; padding: .6rem; font-size: 1.1rem; }
+  .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
+  button { padding: .45rem .8rem; cursor: pointer; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  .error { border-inline-start: .25rem solid #c0392b; padding-inline-start: .75rem; }
+  code { direction: ltr; unicode-bidi: embed; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Egyptian National ID playground</h1>
+  <button id="lang-toggle" type="button">عربي</button>
+</header>
+
+<p class="privacy" id="privacy">
+  <strong>Runs entirely in your browser — nothing is sent or stored.</strong>
+  Validation happens locally on this page; the only network request is the
+  pinned library import from the CDN. Please use fabricated IDs only, never a
+  real National ID.
+</p>
+
+<label for="national-id" id="input-label">National ID (Western or Eastern Arabic digits)</label>
+<input id="national-id" name="national-id" type="text" inputmode="numeric"
+       autocomplete="off" spellcheck="false" aria-describedby="result">
+
+<div class="examples" role="group" aria-label="Fabricated examples">
+  <button type="button" data-example="29005170101234" data-label-en="Valid example" data-label-ar="مثال صحيح">Valid example</button>
+  <button type="button" data-example="29002300101234" data-label-en="February 30" data-label-ar="30 فبراير">February 30</button>
+  <button type="button" data-example="29005179901234" data-label-en="Unknown governorate" data-label-ar="محافظة غير معروفة">Unknown governorate</button>
+  <button type="button" data-example="٢٩٠٠٥١٧٠١٠١٢٣٤" data-label-en="Arabic digits" data-label-ar="أرقام عربية">Arabic digits</button>
+</div>
+
+<section id="result" aria-live="polite"></section>
+
+<script type="module">
+import { maskEgyptId, validateEgyptIdDetailed }
+  from 'https://cdn.jsdelivr.net/npm/@mohmad-dev/egypt-id-js@1.29.0/dist/index.js';
+
+// Every EgyptIdErrorCode, in both languages. Kept local because the pinned
+// published release (1.29.0) predates getEgyptIdErrorMessage; once a release
+// with that helper is published this table can be replaced by it.
+const ERROR_MESSAGES = {
+  en: {
+    empty: 'National ID is required.',
+    'non-digit': 'National ID must contain digits only.',
+    'invalid-length': 'National ID must be 14 digits.',
+    'invalid-century': 'National ID must start with 2 or 3.',
+    'invalid-date': 'The birth date in this ID is not a real date.',
+    'future-date': 'The birth date in this ID is in the future.',
+    'unknown-governorate': 'The governorate code in this ID is not recognized.',
+    'invalid-reference-date': 'Could not validate the ID right now.',
+  },
+  ar: {
+    empty: 'الرقم القومي مطلوب.',
+    'non-digit': 'يجب أن يحتوي الرقم القومي على أرقام فقط.',
+    'invalid-length': 'يجب أن يكون الرقم القومي 14 رقماً.',
+    'invalid-century': 'يجب أن يبدأ الرقم القومي بـ 2 أو 3.',
+    'invalid-date': 'تاريخ الميلاد في هذا الرقم غير صحيح.',
+    'future-date': 'تاريخ الميلاد في هذا الرقم في المستقبل.',
+    'unknown-governorate': 'كود المحافظة في هذا الرقم غير معروف.',
+    'invalid-reference-date': 'تعذّر التحقق من الرقم القومي الآن.',
+  },
+};
+
+const TEXT = {
+  en: {
+    title: 'Egyptian National ID playground',
+    toggle: 'عربي',
+    privacy: '<strong>Runs entirely in your browser — nothing is sent or stored.</strong> ' +
+      'Validation happens locally on this page; the only network request is the pinned ' +
+      'library import from the CDN. Please use fabricated IDs only, never a real National ID.',
+    label: 'National ID (Western or Eastern Arabic digits)',
+    valid: 'Valid ID',
+    birthDate: 'Birth date', age: 'Age', governorate: 'Governorate',
+    gender: 'Gender', masked: 'Masked ID', male: 'Male', female: 'Female',
+    empty: 'Type an ID or pick a fabricated example above.',
+  },
+  ar: {
+    title: 'تجربة الرقم القومي المصري',
+    toggle: 'EN',
+    privacy: '<strong>يعمل بالكامل في متصفحك — لا يُرسل ولا يُخزَّن أي شيء.</strong> ' +
+      'التحقق يتم محليًا في هذه الصفحة؛ والطلب الوحيد على الشبكة هو استيراد المكتبة ' +
+      'بإصدار مثبّت من CDN. من فضلك استخدم أرقامًا مُختلقة فقط، وليس رقمًا قوميًا حقيقيًا أبدًا.',
+    label: 'الرقم القومي (أرقام غربية أو عربية مشرقية)',
+    valid: 'رقم صحيح',
+    birthDate: 'تاريخ الميلاد', age: 'العمر', governorate: 'المحافظة',
+    gender: 'النوع', masked: 'الرقم مُقنَّعًا', male: 'ذكر', female: 'أنثى',
+    empty: 'اكتب رقمًا أو اختر مثالًا مُختلقًا من الأعلى.',
+  },
+};
+
+let lang = 'en';
+const input = document.getElementById('national-id');
+const result = document.getElementById('result');
+
+function render() {
+  const t = TEXT[lang];
+  const value = input.value.trim();
+  if (!value) {
+    result.innerHTML = `<p>${t.empty}</p>`;
+    return;
+  }
+  const { valid, errors, info } = validateEgyptIdDetailed(value);
+  if (!valid) {
+    // Detailed errors always render in both languages, whichever UI
+    // language is active, so evaluators can compare the wording.
+    result.innerHTML = errors.map(({ code }) => `
+      <div class="error">
+        <p><code>${code}</code></p>
+        <p lang="en" dir="ltr">${ERROR_MESSAGES.en[code] ?? code}</p>
+        <p lang="ar" dir="rtl">${ERROR_MESSAGES.ar[code] ?? code}</p>
+      </div>`).join('');
+    return;
+  }
+  result.innerHTML = `
+    <h2>${t.valid}</h2>
+    <dl>
+      <dt>${t.birthDate}</dt><dd>${info.birthDate}</dd>
+      <dt>${t.age}</dt><dd>${info.age}</dd>
+      <dt>${t.governorate}</dt><dd>${lang === 'ar' ? info.governorateAr : info.governorateEn} (${lang === 'ar' ? info.governorateEn : info.governorateAr})</dd>
+      <dt>${t.gender}</dt><dd>${info.gender === 'male' ? t.male : t.female}</dd>
+      <dt>${t.masked}</dt><dd><code>${maskEgyptId(info.id)}</code></dd>
+    </dl>`;
+}
+
+function setLanguage(next) {
+  lang = next;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const t = TEXT[lang];
+  document.getElementById('title').textContent = t.title;
+  document.title = t.title;
+  document.getElementById('lang-toggle').textContent = t.toggle;
+  document.getElementById('privacy').innerHTML = t.privacy;
+  document.getElementById('input-label').textContent = t.label;
+  document.querySelectorAll('[data-example]').forEach((button) => {
+    button.textContent = button.dataset[lang === 'ar' ? 'labelAr' : 'labelEn'];
+  });
+  render();
+}
+
+input.addEventListener('input', render);
+document.querySelectorAll('[data-example]').forEach((button) => {
+  button.addEventListener('click', () => {
+    input.value = button.dataset.example;
+    input.focus();
+    render();
+  });
+});
+document.getElementById('lang-toggle')
+  .addEventListener('click', () => setLanguage(lang === 'en' ? 'ar' : 'en'));
+
+render();
+</script>
+</body>
+</html>
