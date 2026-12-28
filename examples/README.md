@@ -10,6 +10,7 @@ executed directly. All National IDs in the examples are fabricated.
 | [`batch-import.mjs`](batch-import.mjs) | Auditing a spreadsheet/CSV import: rejected rows with error codes, duplicates across Western/Arabic-Indic digits, batch summary, oldest-first ordering. |
 | [`zod-react-hook-form.md`](zod-react-hook-form.md) | Signup form with Zod + React Hook Form: detailed error codes mapped to Arabic/English field messages, Arabic-digit input, parsed governorate/birth-date confirmation, and a server-side re-validation note. Snippet only — Zod/RHF are not package dependencies. |
 | [`api-handler.mjs`](api-handler.mjs) | A framework-free server handler with an 18+ age gate that returns stable error codes and never echoes the full ID. |
+| [`../docs/playground.html`](../docs/playground.html) | Interactive browser playground: paste a fabricated ID, see parsed fields or detailed EN/AR error messages live. Runs 100% client-side, stores nothing. |
 
 In your own project, after `npm install @mohmad-dev/egypt-id-js`:
 
