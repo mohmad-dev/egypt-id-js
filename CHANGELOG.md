@@ -18,6 +18,34 @@
   workflow (typecheck + tests before build, provenance, release-tag /
   package-version match).
 
+- Fix: `getAgeBreakdown` no longer returns negative `days` for month-end
+  births (e.g. born Jan 31, reference Mar 1 returned `days: -1`). It now
+  follows the same anniversary rules as `getAge`/`getAgeInMonths`, so
+  `years * 12 + months === getAgeInMonths(...)` and `days` is in `0..30`.
+- Fix: the `Date | string` helpers (`getAgeInDays`,
+  `getDaysUntilNextBirthday`, `getNextBirthdayDate`, `getNextBirthdayAge`,
+  `isBirthdayToday`) return `null` for `null`/non-date reference dates
+  from plain-JavaScript callers instead of throwing a raw `TypeError`.
+- Fix: `isAdult` returns `null` for a non-finite or negative `minAge`
+  (previously `NaN` silently meant "not adult"); batch helpers throw a
+  clear `TypeError` for non-array input instead of iterating a string;
+  `maskEgyptId` rejects non-object `options` clearly.
+- Normalize: bidi control marks (LRM/RLM, embeddings, isolates) and BOM
+  are stripped, so IDs copy-pasted from Arabic pages/PDFs validate.
+- Docs: documented the seven previously undocumented exports
+  (`validateEgyptIdDetailed`, `getAgeBreakdown`, `summarizeEgyptIds`,
+  `findDuplicateEgyptIds`, `formatBirthDate`, `compareEgyptIdAge`,
+  `sortEgyptIdsByAge`), added an Arabic README (`README.ar.md`), an
+  API-stability contract (`docs/api-stability.md`), and three runnable
+  examples (form validation with Arabic messages, batch-import audit,
+  API handler with an age gate) under `examples/`, now shipped in the
+  npm tarball; run them with `npm run examples`.
+- Tests: added a conformance suite pinning the stability contract —
+  exact export surface, all 100 governorate codes, gender-digit parity,
+  century/leap-year rules, normalization equivalence classes,
+  detailed-vs-throwing validator agreement, and an age-breakdown
+  invariant sweep over tens of thousands of birth/reference dates.
+
 ## v1.27.0 — 2026-12-27
 
 - Add `isBornInYear(id, year)` helper that returns true if the birth year matches, or `null` for invalid IDs or years. Thanks @Devesh-Yadav10 for this contribution in PR #89!

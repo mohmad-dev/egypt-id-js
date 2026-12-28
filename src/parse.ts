@@ -19,9 +19,25 @@ export function normalizeEgyptId(nationalId: string): string {
   }
   return nationalId
     .trim()
+    // Bidi controls (LRM/RLM, embeddings, isolates) and BOM sneak in when an
+    // ID is copy-pasted out of an Arabic RTL page or PDF; they carry no
+    // meaning in an ID, so drop them wherever they appear.
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
     .replace(/[\s-]+/g, '')
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+/**
+ * Resolve a `Date | string` reference date for the non-throwing helpers.
+ * Returns `null` for anything that is not a valid Date or a parseable date
+ * string (including `null`/numbers from plain-JavaScript callers), so those
+ * helpers can return `null` instead of throwing a raw TypeError.
+ */
+function resolveReferenceDate(referenceDate: Date | string): Date | null {
+  const ref = typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate;
+  if (!(ref instanceof Date) || Number.isNaN(ref.getTime())) return null;
+  return ref;
 }
 
 export function parseEgyptId(nationalId: string, referenceDate: Date = new Date()): EgyptIdInfo {
@@ -109,6 +125,9 @@ export function maskEgyptId(
   referenceDate: Date = new Date(),
   options: MaskEgyptIdOptions = {},
 ): string {
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('options must be an object.');
+  }
   const { visibleStart = 3, visibleEnd = 2 } = options;
   if (!Number.isInteger(visibleStart) || visibleStart < 0) {
     throw new Error('visibleStart must be a non-negative integer.');
@@ -162,6 +181,9 @@ export function parseEgyptIdBatch(
   ids: string[],
   referenceDate: Date = new Date(),
 ): Array<EgyptIdInfo | null> {
+  if (!Array.isArray(ids)) {
+    throw new TypeError('ids must be an array of strings.');
+  }
   return ids.map((id) => tryParseEgyptId(id, referenceDate));
 }
 
@@ -316,8 +338,8 @@ export function getDaysUntilNextBirthday(
   nationalId: string,
   referenceDate: Date | string = new Date(),
 ): number | null {
-  const ref = typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate;
-  if (Number.isNaN(ref.getTime())) return null;
+  const ref = resolveReferenceDate(referenceDate);
+  if (ref === null) return null;
   const birthDate = getBirthDate(nationalId, ref);
   if (birthDate === null) return null;
 
@@ -343,7 +365,8 @@ export function getNextBirthdayDate(
   nationalId: string,
   referenceDate: Date | string = new Date(),
 ): string | null {
-  const ref = typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate;
+  const ref = resolveReferenceDate(referenceDate);
+  if (ref === null) return null;
   const days = getDaysUntilNextBirthday(nationalId, ref);
   if (days === null) return null;
   const birthday = Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), ref.getUTCDate() + days);
@@ -358,8 +381,8 @@ export function getNextBirthdayAge(
   nationalId: string,
   referenceDate: Date | string = new Date(),
 ): number | null {
-  const ref = typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate;
-  if (typeof ref?.getTime !== 'function') return null;
+  const ref = resolveReferenceDate(referenceDate);
+  if (ref === null) return null;
   const days = getDaysUntilNextBirthday(nationalId, ref);
   if (days === null || !Number.isFinite(days)) return null;
   const age = getAge(nationalId, ref);
@@ -521,7 +544,8 @@ export function isFemale(nationalId: string): boolean | null {
 /**
  * Return whether the person encoded in an Egyptian National ID is at least
  * `minAge` full years old (default `18`) as of `referenceDate`, or `null`
- * instead of throwing when the ID is invalid.
+ * instead of throwing when the ID is invalid or `minAge` is not a finite,
+ * non-negative number.
  *
  * @example
  * isAdult('29901150101234', 18, new Date(Date.UTC(2026, 0, 15))); // true
@@ -532,6 +556,7 @@ export function isAdult(
   minAge = 18,
   referenceDate: Date = new Date(),
 ): boolean | null {
+  if (typeof minAge !== 'number' || !Number.isFinite(minAge) || minAge < 0) return null;
   const age = getAge(nationalId, referenceDate);
   return age === null ? null : age >= minAge;
 }
@@ -567,8 +592,8 @@ export function getAgeInDays(
   nationalId: string,
   referenceDate: Date | string = new Date(),
 ): number | null {
-  const ref = typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate;
-  if (Number.isNaN(ref.getTime())) return null;
+  const ref = resolveReferenceDate(referenceDate);
+  if (ref === null) return null;
   const birthDate = getBirthDate(nationalId, ref);
   if (birthDate === null) return null;
   const today = Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), ref.getUTCDate());

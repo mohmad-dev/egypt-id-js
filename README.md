@@ -10,6 +10,9 @@ Zero-dependency TypeScript parser and validator for **14-digit Egyptian National
 > ID is not proof that it was ever issued. See [Limitations](#limitations).
 >
 > Companion Laravel package: **[mohmad-dev/laravel-egypt-id](https://github.com/mohmad-dev/laravel-egypt-id)**
+>
+> [التوثيق بالعربية](README.ar.md) · [Examples](examples/README.md) ·
+> [API stability](docs/api-stability.md)
 
 ## Installation
 
@@ -461,7 +464,7 @@ Returns `true` when the ID parses successfully, `false` otherwise. Never throws 
 
 ### `normalizeEgyptId(id: string): string`
 
-Converts Eastern Arabic digits (`٠١٢٣٤٥٦٧٨٩`) to Western digits and trims surrounding whitespace. Useful before storing or comparing IDs typed on an Arabic keyboard.
+Converts Eastern Arabic digits (`٠١٢٣٤٥٦٧٨٩`) and extended Arabic-Indic digits (`۰۱۲۳۴۵۶۷۸۹`) to Western digits, removes spaces and dashes used as separators, and strips bidi control marks that sneak in when an ID is copy-pasted from an Arabic page or PDF. Useful before storing or comparing IDs typed on an Arabic keyboard.
 
 ### `maskEgyptId(id: string, referenceDate?: Date, options?: MaskEgyptIdOptions): string`
 
@@ -530,6 +533,98 @@ Invalid input throws a plain `Error` whose message says what failed, checked in 
 
 Note: the final check digit is **not** verified — its algorithm is not publicly documented — so a structurally valid ID can still be a fabricated number. Treat a successful parse as "well-formed", not as proof of identity.
 
+### `validateEgyptIdDetailed(id: string, referenceDate?: Date): EgyptIdValidationResult`
+
+Validate an ID and report *why* it failed, with stable machine-readable
+error codes a form UI can map to localized messages. Unlike
+`parseEgyptId` this never throws, and it collects every problem it can
+determine instead of stopping at the first:
+
+```ts
+validateEgyptIdDetailed('29902309901234');
+// {
+//   valid: false,
+//   normalized: '29902309901234',
+//   errors: [
+//     { code: 'invalid-date', message: 'Birth date 1999-02-30 is not a real calendar date.' },
+//     { code: 'unknown-governorate', message: 'Unknown governorate code "99".' },
+//   ],
+//   info: null,
+// }
+```
+
+Codes: `empty`, `non-digit`, `invalid-length`, `invalid-century`,
+`invalid-date`, `future-date`, `unknown-governorate`,
+`invalid-reference-date`. Localize from `code`; the `message` wording
+is not part of the stable API (see
+[docs/api-stability.md](docs/api-stability.md)). On success `errors` is
+empty and `info` holds the same `EgyptIdInfo` as `parseEgyptId`.
+
+### `getAgeBreakdown(id: string, referenceDate?: Date): AgeBreakdown | null`
+
+Exact age split into years + months + days, plus total days lived, or
+`null` for invalid IDs. It follows the same anniversary rules as
+`getAge`/`getAgeInMonths`: a January 31 birth completes its first month
+on March 1, and a February 29 birth turns a year older on March 1 in
+non-leap years, so `days` is always in `0..30`:
+
+```ts
+getAgeBreakdown('29901150101234', new Date(Date.UTC(2026, 2, 20)));
+// { years: 27, months: 2, days: 5, totalDays: 9926 }
+```
+
+### `summarizeEgyptIds(ids: string[], referenceDate?: Date): EgyptIdBatchSummary`
+
+Aggregate a batch (e.g. a registration import) in one pass: valid /
+invalid counts, counts by gender and governorate, average/min/max age,
+and adult/minor counts. Age fields are `null` when no ID is valid:
+
+```ts
+summarizeEgyptIds(['29901150101234', '30508200201241', 'bad'], new Date(Date.UTC(2026, 0, 15)));
+// { total: 3, valid: 2, invalid: 1, byGender: { male: 1, female: 1 },
+//   byGovernorate: { Cairo: 1, Alexandria: 1 }, averageAge: 23.5,
+//   minAge: 20, maxAge: 27, adults: 2, minors: 0 }
+```
+
+### `findDuplicateEgyptIds(ids: string[]): DuplicateEgyptId[]`
+
+Find IDs that repeat in a batch *after normalization*, so the same
+person typed once with Western digits and once with Arabic-Indic digits
+(or with spaces/dashes) is still caught. Results are ordered by first
+occurrence; `indexes` are positions in the input array:
+
+```ts
+findDuplicateEgyptIds(['29901150101234', '٢٩٩٠١١٥٠١٠١٢٣٤', '30508200201241']);
+// [{ id: '29901150101234', count: 2, indexes: [0, 1] }]
+```
+
+### `formatBirthDate(id: string, locale?: string, options?: Intl.DateTimeFormatOptions, referenceDate?: Date): string | null`
+
+Format the encoded birth date for display via `Intl.DateTimeFormat`
+(default Arabic/Egypt), or `null` for invalid IDs:
+
+```ts
+formatBirthDate('29901150101234'); // '١٥ يناير ١٩٩٩'
+formatBirthDate('29901150101234', 'en-GB'); // '15 January 1999'
+```
+
+### `compareEgyptIdAge(a: string, b: string, referenceDate?: Date): number`
+
+Compare two IDs by age for use as a sort comparator: negative when `a`
+is older, positive when `b` is older, `0` for the same birth date.
+Invalid IDs sort after valid ones; two invalid IDs compare equal.
+
+### `sortEgyptIdsByAge(ids: string[], referenceDate?: Date, order?: 'oldest-first' | 'youngest-first'): string[]`
+
+Return the normalized IDs sorted oldest-first (or youngest-first).
+Invalid entries are kept, in their original relative order, at the end;
+the input array is not mutated:
+
+```ts
+sortEgyptIdsByAge(['30508200201241', '29901150101234', 'bad']);
+// ['29901150101234', '30508200201241', 'bad']
+```
+
 ### `EGYPT_GOVERNORATES`
 
 The governorate table used by the parser, exported for building dropdowns. It is an object keyed by two-digit code; each value is a `GovernorateInfo` (`{ ar, en }`):
@@ -540,6 +635,13 @@ import { EGYPT_GOVERNORATES } from '@mohmad-dev/egypt-id-js';
 EGYPT_GOVERNORATES['01']; // { ar: 'القاهرة', en: 'Cairo' }
 Object.entries(EGYPT_GOVERNORATES); // all 28 [code, { ar, en }] pairs, e.g. for a <select>
 ```
+
+## Examples
+
+Runnable, dependency-free examples live in [`examples/`](examples/README.md):
+form validation with Arabic error messages, auditing a CSV/spreadsheet
+import (rejected rows, duplicates, summary), and a framework-free API
+handler with an 18+ age gate that never echoes the full ID.
 
 ## Example: validating a form field
 
@@ -562,7 +664,12 @@ function validateNationalId(value: string): string | null {
 
 - Zero runtime dependencies; ESM + CommonJS + TypeScript types; Node.js 18+.
 - Century, real calendar-date, future-date and governorate checks.
-- Eastern Arabic digit input; masking helper for logs and UIs.
+- Eastern Arabic digit input (bidi marks from copy-pasted Arabic text are
+  stripped); masking helper for logs and UIs.
+- Detailed validation with stable error codes, batch summaries and
+  duplicate detection for imports, and a documented
+  [API-stability contract](docs/api-stability.md) pinned by a
+  conformance test suite.
 
 ## Limitations
 
@@ -577,6 +684,7 @@ function validateNationalId(value: string): string | null {
 npm run typecheck
 npm test
 npm run build
+npm run examples
 ```
 
 ## License

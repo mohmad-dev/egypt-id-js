@@ -34,10 +34,14 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.ar.md",
+    "examples",
+    "docs"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
+    "examples": "npm run build && node examples/form-validation.mjs && node examples/batch-import.mjs && node examples/api-handler.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"

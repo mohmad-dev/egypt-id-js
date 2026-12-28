@@ -80,8 +80,15 @@ export interface AgeBreakdown { years: number; months: number; days: number; tot
 /**
  * Exact age as years + months + days (UTC calendar arithmetic), plus the
  * total number of days lived. Returns `null` for invalid IDs or a
- * reference date before the birth date. Feb 29 births roll to Mar 1 in
- * non-leap years, matching `getAge`.
+ * reference date before the birth date.
+ *
+ * The split follows the same anniversary rules as `getAge` and
+ * `getAgeInMonths`: a month completes on the same day of the month, so a
+ * January 31 birth completes its first month on March 1 (February has no
+ * 31st), and a February 29 birth turns a year older on March 1 in
+ * non-leap years. `years * 12 + months` therefore always equals
+ * `getAgeInMonths`, `years` equals `getAge`, and `days` is in `0..30`
+ * (never negative for month-end births).
  */
 export function getAgeBreakdown(
   nationalId: string,
@@ -93,16 +100,29 @@ export function getAgeBreakdown(
   const ry = referenceDate.getUTCFullYear();
   const rm = referenceDate.getUTCMonth() + 1;
   const rd = referenceDate.getUTCDate();
-  let years = ry - by; let months = rm - bm; let days = rd - bd;
-  if (days < 0) {
-    months -= 1;
-    // days in the month before the reference month
-    days += new Date(Date.UTC(ry, rm - 1, 0)).getUTCDate();
+  // Completed months, with the same same-day-of-month rule as getAgeInMonths.
+  let completedMonths = (ry - by) * 12 + (rm - bm);
+  if (rd < bd) completedMonths -= 1;
+  // Anchor: the date that many completed months was reached. Adding the
+  // months to the birth date overflows into the following month when the
+  // target month has no such day (Jan 31 + 1 month); the month then
+  // completes on the 1st of that following month (Mar 1), not on the
+  // overflowed day (Mar 2/3).
+  const targetMonthIndex = bm - 1 + completedMonths;
+  const targetYear = by + Math.floor(targetMonthIndex / 12);
+  const targetMonth = targetMonthIndex % 12;
+  let anchor = Date.UTC(targetYear, targetMonth, bd);
+  const anchorDate = new Date(anchor);
+  if (anchorDate.getUTCFullYear() !== targetYear || anchorDate.getUTCMonth() !== targetMonth) {
+    anchor = Date.UTC(anchorDate.getUTCFullYear(), anchorDate.getUTCMonth(), 1);
   }
-  if (months < 0) { years -= 1; months += 12; }
-  const totalDays = Math.round(
-    (Date.UTC(ry, rm - 1, rd) - Date.UTC(by, bm - 1, bd)) / 86_400_000);
-  return { years, months, days, totalDays };
+  const refDay = Date.UTC(ry, rm - 1, rd);
+  return {
+    years: Math.floor(completedMonths / 12),
+    months: completedMonths % 12,
+    days: Math.round((refDay - anchor) / 86_400_000),
+    totalDays: Math.round((refDay - Date.UTC(by, bm - 1, bd)) / 86_400_000),
+  };
 }
 
 export interface EgyptIdBatchSummary {
@@ -118,6 +138,9 @@ export function summarizeEgyptIds(
   ids: string[],
   referenceDate: Date = new Date(),
 ): EgyptIdBatchSummary {
+  if (!Array.isArray(ids)) {
+    throw new TypeError('ids must be an array of strings.');
+  }
   const summary: EgyptIdBatchSummary = {
     total: ids.length, valid: 0, invalid: 0,
     byGender: { male: 0, female: 0 }, byGovernorate: {},
@@ -151,6 +174,9 @@ export interface DuplicateEgyptId { id: string; count: number; indexes: number[]
  * considered; results are ordered by first occurrence.
  */
 export function findDuplicateEgyptIds(ids: string[]): DuplicateEgyptId[] {
+  if (!Array.isArray(ids)) {
+    throw new TypeError('ids must be an array of strings.');
+  }
   const seen = new Map<string, number[]>();
   ids.forEach((raw, index) => {
     if (typeof raw !== 'string') return;
@@ -212,6 +238,12 @@ export function sortEgyptIdsByAge(
   referenceDate: Date = new Date(),
   order: 'oldest-first' | 'youngest-first' = 'oldest-first',
 ): string[] {
+  if (!Array.isArray(ids)) {
+    throw new TypeError('ids must be an array of strings.');
+  }
+  if (order !== 'oldest-first' && order !== 'youngest-first') {
+    throw new TypeError("order must be 'oldest-first' or 'youngest-first'.");
+  }
   const decorated = ids.map((raw, index) => ({
     id: typeof raw === 'string' ? normalizeEgyptId(raw) : '',
     info: tryParseEgyptId(raw, referenceDate),

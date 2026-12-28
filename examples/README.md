@@ -1,0 +1,33 @@
+# Examples
+
+Runnable, dependency-free examples. Each file exports a small function
+you can copy into your own project and also runs a synthetic demo when
+executed directly. All National IDs in the examples are fabricated.
+
+| File | Shows |
+| --- | --- |
+| [`form-validation.mjs`](form-validation.mjs) | Form-field validation with Arabic error messages keyed by error code, plus prefill data (birth date, governorate, gender, age) and a masked ID for display. |
+| [`batch-import.mjs`](batch-import.mjs) | Auditing a spreadsheet/CSV import: rejected rows with error codes, duplicates across Western/Arabic-Indic digits, batch summary, oldest-first ordering. |
+| [`api-handler.mjs`](api-handler.mjs) | A framework-free server handler with an 18+ age gate that returns stable error codes and never echoes the full ID. |
+
+In your own project, after `npm install @mohmad-dev/egypt-id-js`:
+
+```bash
+node form-validation.mjs
+node batch-import.mjs
+node api-handler.mjs
+```
+
+From a checkout of this repository, the examples import the package by
+name (Node self-referencing), so build first:
+
+```bash
+npm run build
+node examples/form-validation.mjs
+# or all three:
+npm run examples
+```
+
+Validation here is structural only — format, real birth date, known
+governorate. It does not prove an ID was issued or belongs to the
+person presenting it. See "Limitations" in the main README.
