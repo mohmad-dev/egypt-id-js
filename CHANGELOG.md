@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.30.3 — 2026-12-30
+
+- Integration examples for the stacks people actually ship: NestJS pipe,
+  Yup/Formik schema, standalone React hook, Express middleware, Next.js
+  Server Action, Zod schema and plain form validation
+  (`examples/nestjs-pipe.mjs`, `examples/yup-schema.mjs`,
+  `examples/react-hook.mjs`, `examples/express-middleware.mjs`,
+  `examples/next-server-action.mjs`, `examples/zod-schema.mjs`,
+  `examples/plain-form-validation.mjs`), all returning stable error codes
+  and never echoing the full ID.
+- README: "Which integration do I need?" decision table, NestJS/Yup/React
+  sections, and an error-code reference table.
+- Add `getGovernorateRegion(id)` helper (thanks @Akash-C17, #124) and a
+  Next.js form validation example (thanks @blazze-dev, #123).
+
 ## v1.30.1 — 2026-12-29
 
 - Dual ESM/CJS types for the root export: `import` resolves

@@ -1,6 +1,6 @@
 {
   "name": "@mohmad-dev/egypt-id-js",
-  "version": "1.30.2",
+  "version": "1.30.3",
   "description": "Zero-dependency TypeScript parser and validator for 14-digit Egyptian National IDs (الرقم القومي): birth date, governorate, gender and age — for signup/KYC form validation in React, Next.js and Node.",
   "keywords": [
     "egypt",

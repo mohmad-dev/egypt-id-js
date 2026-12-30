@@ -135,6 +135,23 @@ form example ([`examples/zod-form.mjs`](examples/zod-form.mjs)).
 
 Prefer to try it first? Open the [interactive playground](docs/playground.html) — paste a fabricated ID and see the parsed fields or detailed error codes live, entirely in your browser.
 
+### Which integration do I need?
+
+| Your stack | Use | Runnable example |
+|---|---|---|
+| Zod (any framework) | `egyptIdSchema` from `/zod` | [`examples/zod-schema.mjs`](examples/zod-schema.mjs) |
+| React Hook Form | `egyptIdSchema` + `zodResolver` | [React Hook Form](#react-hook-form) |
+| Yup / Formik | `egyptIdYup()` test schema | [`examples/yup-schema.mjs`](examples/yup-schema.mjs) |
+| React, no form library | `useEgyptId()` hook | [`examples/react-hook.mjs`](examples/react-hook.mjs) |
+| Next.js | Server Action re-validation | [`examples/next-server-action.mjs`](examples/next-server-action.mjs) |
+| Express | `requireEgyptId()` middleware | [`examples/express-middleware.mjs`](examples/express-middleware.mjs) |
+| NestJS | `ParseEgyptIdPipe` | [`examples/nestjs-pipe.mjs`](examples/nestjs-pipe.mjs) |
+| No framework | `validateEgyptIdDetailed` + `getEgyptIdErrorMessage` | [`examples/plain-form-validation.mjs`](examples/plain-form-validation.mjs) |
+| Laravel / PHP | companion package | [Laravel / PHP](#laravel--php) |
+
+Whichever you pick: validate again on the server, store the normalized
+14-digit ID, and mask it (`maskEgyptId`) anywhere it is shown or logged.
+
 ### Next.js Server Action
 
 Validate on the server, return stable error codes, and never echo the
@@ -204,6 +221,71 @@ export function requireEgyptId(minAge?: number) {
 
 // app.post('/register', requireEgyptId(18), handler);
 ```
+
+### NestJS pipe
+
+Hand your controller the parsed info instead of a raw string
+(runnable version: [`examples/nestjs-pipe.mjs`](examples/nestjs-pipe.mjs)):
+
+```ts
+import { BadRequestException, Body, Controller, Injectable, PipeTransform, Post } from '@nestjs/common';
+import { getEgyptIdErrorMessage, maskEgyptId, validateEgyptIdDetailed, type EgyptIdInfo } from '@mohmad-dev/egypt-id-js';
+
+@Injectable()
+export class ParseEgyptIdPipe implements PipeTransform<string, EgyptIdInfo> {
+  transform(value: string): EgyptIdInfo {
+    const result = typeof value === 'string' ? validateEgyptIdDetailed(value) : null;
+    if (!result?.valid || !result.info) {
+      const code = result?.errors[0]?.code ?? 'empty';
+      throw new BadRequestException({ code, message: getEgyptIdErrorMessage(code, 'ar') });
+    }
+    if (result.info.age < 18) {
+      throw new BadRequestException({ code: 'too-young', message: 'يجب أن يكون العمر 18 سنة أو أكثر.' });
+    }
+    return result.info;
+  }
+}
+
+@Controller('register')
+export class RegisterController {
+  @Post()
+  register(@Body('nationalId', ParseEgyptIdPipe) egyptId: EgyptIdInfo) {
+    // egyptId.birthDate / governorateAr / gender — ready to store or prefill.
+    return { maskedId: maskEgyptId(egyptId.id) };
+  }
+}
+```
+
+Using class-validator DTOs instead? A custom constraint is one line of
+logic: `validate: (v) => validateEgyptIdDetailed(String(v)).valid`, with
+`defaultMessage` returning `getEgyptIdErrorMessage(code, 'ar')`.
+
+### Yup / Formik
+
+```ts
+import * as yup from 'yup';
+import { getEgyptIdErrorMessage, validateEgyptIdDetailed } from '@mohmad-dev/egypt-id-js';
+
+// Full factory (minAge/maxAge/lang, code in error.params.egyptIdCode):
+// examples/yup-schema.mjs
+const schema = yup.object({
+  nationalId: yup.string().required().test('egypt-id', 'الرقم القومي غير صحيح', (value) =>
+    value ? validateEgyptIdDetailed(value).valid : false),
+});
+```
+
+### React hook (no form library)
+
+```tsx
+const id = useEgyptId({ minAge: 18, lang: 'ar' }); // examples/react-hook.mjs
+<input {...id.inputProps} inputMode="numeric" dir="ltr" autoComplete="off" />
+{id.showError && <p role="alert">{id.message}</p>}
+{id.valid && <p>{id.info.governorateAr} · {id.info.birthDate}</p>}
+```
+
+Errors stay hidden while the user is still typing and appear on blur or
+once 14 digits are entered. Submit `id.info.id` (normalized), not the raw
+typed value. Using React Hook Form? Prefer the Zod schema below.
 
 ### Laravel / PHP
 
@@ -317,6 +399,25 @@ export function RegistrationForm() {
 
 See [`examples/zod-form.mjs`](examples/zod-form.mjs) for a runnable
 Node example.
+
+### Error codes
+
+Map codes to your own copy; never parse `message` text.
+
+| Code | Meaning |
+|---|---|
+| `empty` | No value provided |
+| `non-digit` | Characters other than digits/separators |
+| `invalid-length` | Not 14 digits after normalization |
+| `invalid-century` | First digit is not 2 (1900s) or 3 (2000s) |
+| `invalid-date` | Birth date does not exist (e.g. Feb 30) |
+| `future-date` | Birth date is after the reference date |
+| `unknown-governorate` | Governorate code not in `EGYPT_GOVERNORATES` |
+| `invalid-reference-date` | Bad `referenceDate` argument (programmer error) |
+| `too-young` / `too-old` | Age gate (`minAge`/`maxAge`) in schema/example layer |
+
+`getEgyptIdErrorMessage(code, 'ar' | 'en')` returns a ready-made message
+for every core code.
 
 ## API
 
