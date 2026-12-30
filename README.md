@@ -752,6 +752,31 @@ getGovernorate(getGovernorateCode('29901150101234') ?? ''); // { ar: 'القاه
 getGovernorateCode('invalid'); // null
 ```
 
+### `getGovernorateRegion(id: string): EgyptIdGovernorateRegion | null`
+
+Returns the broad geographic region of the birth governorate for a valid ID: `'greater-cairo'`, `'delta'`, `'canal'`, `'upper-egypt'`, `'frontier'`, or `null` for invalid IDs, unknown codes, or `'88'` (Outside Egypt).
+
+| Region | Governorate Codes |
+| --- | --- |
+| `'greater-cairo'` | `01` Cairo, `14` Qalyubia, `21` Giza |
+| `'delta'` | `02` Alexandria, `11` Damietta, `12` Dakahlia, `13` Sharqia, `15` Kafr El Sheikh, `16` Gharbia, `17` Monufia, `18` Beheira |
+| `'canal'` | `03` Port Said, `04` Suez, `19` Ismailia |
+| `'upper-egypt'` | `22` Beni Suef, `23` Fayoum, `24` Minya, `25` Assiut, `26` Sohag, `27` Qena, `28` Aswan, `29` Luxor |
+| `'frontier'` | `31` Red Sea, `32` New Valley, `33` Matrouh, `34` North Sinai, `35` South Sinai |
+| `null` | `88` Outside Egypt, unknown codes, invalid IDs |
+
+```ts
+import { getGovernorateRegion } from '@mohmad-dev/egypt-id-js';
+
+// Fabricated ID fixtures
+getGovernorateRegion('29901150101234'); // 'greater-cairo'
+getGovernorateRegion('29901150201234'); // 'delta'
+getGovernorateRegion('29901150301234'); // 'canal'
+getGovernorateRegion('29901152501234'); // 'upper-egypt'
+getGovernorateRegion('29901153101234'); // 'frontier'
+getGovernorateRegion('29901158801234'); // null
+```
+
 ### `isAdult(id: string, minAge?: number, referenceDate?: Date): boolean | null`
 
 Returns `true` if the person encoded in the ID is at least `minAge` full years old (default `18`) as of `referenceDate`, `false` if younger, or `null` instead of throwing when the ID is invalid. Built on `getAge`, so the boundary flips on the exact birthday.

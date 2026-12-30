@@ -74,6 +74,7 @@ describe('public API surface (stability contract)', () => {
       'getGender',
       'getGovernorate',
       'getGovernorateCode',
+      'getGovernorateRegion',
       'getNextBirthdayAge',
       'getNextBirthdayDate',
       'getSerialNumber',
