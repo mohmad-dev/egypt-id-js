@@ -82,6 +82,14 @@ const MESSAGES: Record<'en' | 'ar', Record<EgyptIdZodErrorCode, string>> = {
   },
 };
 
+function normalizeOptions(
+  options: EgyptIdSchemaOptions | null | undefined,
+): EgyptIdSchemaOptions {
+  return options !== null && options !== undefined && typeof options === 'object'
+    ? options
+    : {};
+}
+
 function assertSaneOptions(options: EgyptIdSchemaOptions): void {
   for (const key of ['minAge', 'maxAge'] as const) {
     const value = options[key];
@@ -115,10 +123,22 @@ function check(
     options.lang !== undefined && Object.hasOwn(MESSAGES, options.lang)
       ? options.lang
       : 'en';
-  const message = (code: EgyptIdZodErrorCode): string =>
-    (options.messages?.[code] ?? MESSAGES[lang][code])
+  const message = (code: EgyptIdZodErrorCode): string => {
+    const override =
+      options.messages !== null &&
+      options.messages !== undefined &&
+      typeof options.messages === 'object' &&
+      Object.hasOwn(options.messages, code)
+        ? options.messages[code]
+        : undefined;
+    const template =
+      override !== undefined && override !== null
+        ? String(override)
+        : MESSAGES[lang][code];
+    return template
       .replace('{minAge}', String(options.minAge ?? ''))
       .replace('{maxAge}', String(options.maxAge ?? ''));
+  };
 
   const result = validateEgyptIdDetailed(value, options.referenceDate ?? new Date());
   for (const error of result.errors) {
@@ -157,11 +177,12 @@ function check(
  * 14-digit ID so forms store a canonical value.
  */
 export function egyptIdSchema(options: EgyptIdSchemaOptions = {}) {
-  assertSaneOptions(options);
+  const opts = normalizeOptions(options);
+  assertSaneOptions(opts);
   return z
     .string()
     .superRefine((value, ctx) => {
-      check(value, ctx, options);
+      check(value, ctx, opts);
     })
     .transform((value) => normalizeEgyptId(value));
 }
@@ -171,9 +192,10 @@ export function egyptIdSchema(options: EgyptIdSchemaOptions = {}) {
  * (birth date, governorate, gender, age) instead of the ID string.
  */
 export function egyptIdInfoSchema(options: EgyptIdSchemaOptions = {}) {
-  assertSaneOptions(options);
+  const opts = normalizeOptions(options);
+  assertSaneOptions(opts);
   return z.string().transform((value, ctx) => {
-    const info = check(value, ctx, options);
+    const info = check(value, ctx, opts);
     return info ?? z.NEVER;
   });
 }

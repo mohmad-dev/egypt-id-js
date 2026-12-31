@@ -48,11 +48,11 @@
 
 <script type="module">
 import { maskEgyptId, validateEgyptIdDetailed }
-  from 'https://cdn.jsdelivr.net/npm/@mohmad-dev/egypt-id-js@1.29.0/dist/index.js';
+  from 'https://cdn.jsdelivr.net/npm/@mohmad-dev/egypt-id-js@1.30.3/dist/index.js';
 
-// Every EgyptIdErrorCode, in both languages. Kept local because the pinned
-// published release (1.29.0) predates getEgyptIdErrorMessage; once a release
-// with that helper is published this table can be replaced by it.
+// Every EgyptIdErrorCode, in both languages. Kept local so the playground
+// wording can stay form-friendly; the library's getEgyptIdErrorMessage
+// (since 1.30.0) covers the same codes for app code.
 const ERROR_MESSAGES = {
   en: {
     empty: 'National ID is required.',
