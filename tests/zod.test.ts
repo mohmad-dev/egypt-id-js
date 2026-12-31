@@ -267,3 +267,50 @@ describe('egyptIdInfoSchema', () => {
     expect(codes(result)).toEqual(['too-young']);
   });
 });
+
+describe('zod options hardening regressions', () => {
+  it('handles null options without throwing TypeError on minAge', () => {
+    const idSchema = egyptIdSchema(null as unknown as Parameters<typeof egyptIdSchema>[0]);
+    expect(idSchema.parse(VALID)).toBe(VALID);
+    const badId = idSchema.safeParse('123');
+    expect(badId.success).toBe(false);
+    expect(codes(badId)).toEqual(['invalid-length']);
+
+    const infoSchema = egyptIdInfoSchema(
+      null as unknown as Parameters<typeof egyptIdInfoSchema>[0],
+    );
+    expect(infoSchema.parse(VALID).id).toBe(VALID);
+    const badInfo = infoSchema.safeParse('123');
+    expect(badInfo.success).toBe(false);
+    expect(codes(badInfo)).toEqual(['invalid-length']);
+  });
+
+  it('handles numeric message overrides in safeParse without crashing at .replace', () => {
+    const idSchema = egyptIdSchema({
+      referenceDate: REF,
+      messages: {
+        'invalid-length': 400 as unknown as string,
+      },
+    });
+    const idResult = idSchema.safeParse('123');
+    expect(idResult.success).toBe(false);
+    expect(codes(idResult)).toEqual(['invalid-length']);
+    if (!idResult.success) {
+      expect(idResult.error.issues[0]?.message).toBe('400');
+    }
+
+    const infoSchema = egyptIdInfoSchema({
+      minAge: 30,
+      referenceDate: REF,
+      messages: {
+        'too-young': 30 as unknown as string,
+      },
+    });
+    const infoResult = infoSchema.safeParse(VALID);
+    expect(infoResult.success).toBe(false);
+    expect(codes(infoResult)).toEqual(['too-young']);
+    if (!infoResult.success) {
+      expect(infoResult.error.issues[0]?.message).toBe('30');
+    }
+  });
+});
