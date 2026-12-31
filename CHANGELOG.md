@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fix: the Zod schemas (`egyptIdSchema` / `egyptIdInfoSchema`) no longer
+  throw a `TypeError` when untyped JavaScript passes `null` options or a
+  non-string message override; null options fall back to the defaults and
+  overrides are stringified, so `safeParse` returns a normal failure (#125).
+
 ## v1.30.3 — 2026-12-30
 
 - Integration examples for the stacks people actually ship: NestJS pipe,
