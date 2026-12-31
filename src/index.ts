@@ -18,6 +18,7 @@ export {
   getDaysUntilNextBirthday,
   getGender,
   getGovernorateCode,
+  getGovernorateNameAr,
   getGovernorateRegion,
   getNextBirthdayAge,
   getNextBirthdayDate,

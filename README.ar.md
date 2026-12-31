@@ -640,6 +640,25 @@ getGovernorateCode('invalid'); // null
 <div dir="rtl">
 
 
+### `getGovernorateNameAr(id: string): string | null`
+
+ترجع اسم المحافظة بالعربية للرقم القومي الصالح (`'القاهرة'` أو `'خارج الجمهورية'` للرقم الصادر خارج مصر)، أو `null` بدل رمي استثناء عندما يكون الرقم غير صالح.
+
+</div>
+
+```ts
+import { getGovernorateNameAr } from '@mohmad-dev/egypt-id-js';
+
+// أمثلة لأرقام مصطنعة للاختبار فقط
+getGovernorateNameAr('29901150101234'); // 'القاهرة'
+getGovernorateNameAr('٢٩٩٠١١٥٢١٠١٢٣٤'); // 'الجيزة'
+getGovernorateNameAr('29901158801234'); // 'خارج الجمهورية'
+getGovernorateNameAr('invalid'); // null
+```
+
+<div dir="rtl">
+
+
 ### `isAdult(id: string, minAge?: number, referenceDate?: Date): boolean | null`
 
 ترجع `true` إذا كان عمر صاحب الرقم `minAge` سنة كاملة على الأقل
