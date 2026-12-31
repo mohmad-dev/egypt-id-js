@@ -15,6 +15,17 @@
 - Add `getGovernorateRegion(id)` helper (thanks @Akash-C17, #124) and a
   Next.js form validation example (thanks @blazze-dev, #123).
 
+## v1.30.2 — 2026-12-30
+
+- Add `getAgeInWeeks(id, referenceDate?)` helper (#112).
+- Add `isBornInMonth(id, month)` helper (#114).
+- Add `isBornBefore(id, date)` helper (#118).
+- Add `isBornAfter(id, date)` helper (#119).
+- Add `isMinor(id, referenceDate?)` helper (#121).
+- Add packed ESM, CJS, and TypeScript consumer smoke test
+  (`scripts/smoke-test.mjs`, #113).
+- Docs/metadata: add `homepage` and expanded `keywords` in `package.json`.
+
 ## v1.30.1 — 2026-12-29
 
 - Dual ESM/CJS types for the root export: `import` resolves
