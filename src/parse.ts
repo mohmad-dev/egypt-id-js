@@ -254,6 +254,19 @@ export function getGovernorateCode(nationalId: string): string | null {
   return tryParseEgyptId(nationalId)?.governorateCode ?? null;
 }
 
+/**
+ * Return the Arabic governorate name for a valid Egyptian National ID
+ * (e.g. `'القاهرة'` for Cairo, `'خارج الجمهورية'` for Outside Egypt),
+ * or `null` for invalid IDs.
+ *
+ * @example
+ * getGovernorateNameAr('29901150101234'); // 'القاهرة'
+ * getGovernorateNameAr('invalid'); // null
+ */
+export function getGovernorateNameAr(nationalId: string): string | null {
+  return tryParseEgyptId(nationalId)?.governorateAr ?? null;
+}
+
 /** Broad geographic region of an Egyptian birth governorate. */
 export type EgyptIdGovernorateRegion =
   | 'greater-cairo'
