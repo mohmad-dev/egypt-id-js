@@ -853,6 +853,17 @@ getGovernorate(getGovernorateCode('29901150101234') ?? ''); // { ar: 'القاه
 getGovernorateCode('invalid'); // null
 ```
 
+### `getGovernorateNameEn(id: string): string | null`
+
+Returns the English name of the birth governorate of a valid ID, or `null` instead of throwing when the ID is invalid.
+
+```ts
+import { getGovernorateNameEn } from '@mohmad-dev/egypt-id-js';
+
+getGovernorateNameEn('29901150101234'); // 'Cairo'
+getGovernorateNameEn('invalid'); // null
+```
+
 ### `getGovernorateRegion(id: string): EgyptIdGovernorateRegion | null`
 
 Returns the broad geographic region of the birth governorate for a valid ID: `'greater-cairo'`, `'delta'`, `'canal'`, `'upper-egypt'`, `'frontier'`, or `null` for invalid IDs, unknown codes, or `'88'` (Outside Egypt).
