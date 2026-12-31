@@ -254,6 +254,18 @@ export function getGovernorateCode(nationalId: string): string | null {
   return tryParseEgyptId(nationalId)?.governorateCode ?? null;
 }
 
+/**
+ * Return the English name of the birth governorate encoded in an Egyptian
+ * National ID, or `null` instead of throwing when the ID is invalid.
+ *
+ * @example
+ * getGovernorateNameEn('29901150101234'); // 'Cairo'
+ * getGovernorateNameEn('invalid'); // null
+ */
+export function getGovernorateNameEn(nationalId: string): string | null {
+  return tryParseEgyptId(nationalId)?.governorateEn ?? null;
+}
+
 /** Broad geographic region of an Egyptian birth governorate. */
 export type EgyptIdGovernorateRegion =
   | 'greater-cairo'
